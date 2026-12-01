@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useRole, UserRole } from '@/context/RoleContext';
+import { httpClient } from '@/services/httpClient';
 
 export function RoleSelectionPage() {
   const { login } = useRole();
@@ -10,7 +11,16 @@ export function RoleSelectionPage() {
   const [password, setPassword] = useState('admin123');
   const [selectedRole, setSelectedRole] = useState<UserRole>('ADMIN');
   const [loading, setLoading] = useState(false);
+  const [slowWakeup, setSlowWakeup] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  // Pre-warm Render backend container as soon as the login page opens
+  useEffect(() => {
+    const baseUrl = (httpClient.defaults.baseURL || '').replace(/\/api\/?$/, '');
+    if (baseUrl) {
+      fetch(`${baseUrl}/health`, { mode: 'no-cors' }).catch(() => {});
+    }
+  }, []);
 
   const defaultPaths: Record<UserRole, string> = {
     ADMIN: '/dashboard/admin',
@@ -79,7 +89,9 @@ export function RoleSelectionPage() {
     }
 
     setLoading(true);
+    setSlowWakeup(false);
     setErrorMessage('');
+    const wakeupTimer = window.setTimeout(() => setSlowWakeup(true), 4000);
 
     try {
       const authenticatedRole = await login(username, password);
@@ -87,7 +99,7 @@ export function RoleSelectionPage() {
       navigate(targetPath);
     } catch (err: any) {
       if (err.code === 'ECONNABORTED' || err.message?.includes('timeout')) {
-        setErrorMessage('Backend server is taking too long to respond (likely waking up from Render cold start). Please wait 20 seconds and click Sign In again.');
+        setErrorMessage('Backend server is still waking up from Render cold start. Please wait a few seconds and click Sign In again.');
       } else if (!err.response) {
         setErrorMessage('Cannot connect to backend server. Please verify your Render service is active.');
       } else {
@@ -95,7 +107,9 @@ export function RoleSelectionPage() {
         setErrorMessage(msg);
       }
     } finally {
+      window.clearTimeout(wakeupTimer);
       setLoading(false);
+      setSlowWakeup(false);
     }
   };
 
@@ -258,7 +272,9 @@ export function RoleSelectionPage() {
                   disabled={loading}
                   className="w-full rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 py-3.5 sm:py-4 text-sm font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25 transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50"
                 >
-                  {loading ? 'Signing in...' : 'Sign In →'}
+                  {loading
+                    ? (slowWakeup ? 'Waking up cloud server (up to 50s)...' : 'Signing in...')
+                    : 'Sign In →'}
                 </button>
 
                 <div className="text-center pt-2 border-t border-white/10">

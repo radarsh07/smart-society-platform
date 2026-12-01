@@ -132,7 +132,7 @@ public class CommunityController {
     return ResponseEntity.ok(ResponseUtil.success("Maintenance bills generated for all society residents successfully", response));
   }
 
-  @PostMapping("/maintenance-bills/{residentId}")
+  @PostMapping("/maintenance-bills/{residentId:\\d+}")
   @SocietyAdminOnly
   public ResponseEntity<ApiResponse<MaintenanceBillResponse>> createMaintenanceBill(
       @PathVariable Long residentId,
@@ -142,7 +142,7 @@ public class CommunityController {
     return ResponseEntity.ok(ResponseUtil.success("Maintenance bill created successfully", response));
   }
 
-  @DeleteMapping("/maintenance-bills/{id}")
+  @DeleteMapping("/maintenance-bills/{id:\\d+}")
   @SocietyAdminOnly
   public ResponseEntity<ApiResponse<Void>> deleteBill(
       @PathVariable Long id,
