@@ -55,12 +55,12 @@ export function ToLetPage() {
   return (
     <section className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <TopBar title="To-Let & Rental Management" subtitle="Browse available apartment flats for rent, post rental listings, and connect with flat owners." />
+        <TopBar title="To-Let Rentals" />
         <button
           onClick={() => setShowModal(true)}
           className="self-start rounded-2xl bg-cyan-400 px-5 py-3 font-semibold text-slate-950 hover:bg-cyan-300 transition-colors sm:self-auto"
         >
-          + Post Rental Listing
+          + Post Listing
         </button>
       </div>
 
@@ -68,8 +68,7 @@ export function ToLetPage() {
         <LoadingSpinner />
       ) : listings.length === 0 ? (
         <div className="rounded-[2rem] border border-white/10 bg-white/5 p-12 text-center text-slate-400">
-          <p className="text-lg font-medium">No To-Let listings available</p>
-          <p className="mt-1 text-sm text-slate-500">Owners can list their flats for rent directly here.</p>
+          <p className="text-lg font-medium">No listings available</p>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

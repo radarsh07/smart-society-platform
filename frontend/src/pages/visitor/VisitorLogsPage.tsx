@@ -33,7 +33,7 @@ export function VisitorLogsPage() {
   const handleApproveReject = async (id: number, approved: boolean) => {
     try {
       await visitorApi.approveInvitation(id, { passStatus: approved ? 'APPROVED' : 'REJECTED', notes: approved ? 'Resident Approved Entry' : 'Resident Rejected Entry' });
-      pushToast({ type: approved ? 'success' : 'error', title: approved ? 'Visitor Approved 🟢' : 'Visitor Rejected 🔴', description: `Resident response recorded for entry pass.` });
+      pushToast({ type: approved ? 'success' : 'error', title: approved ? 'Visitor Approved' : 'Visitor Rejected', description: `Entry decision recorded.` });
       loadLogs();
     } catch {
       pushToast({ type: 'error', title: 'Action failed' });
@@ -43,7 +43,7 @@ export function VisitorLogsPage() {
   const handleRecordExit = async (id: number) => {
     try {
       await visitorApi.recordExit(id);
-      pushToast({ type: 'success', title: 'Exit Recorded 🚪', description: 'Visitor exit timestamp logged at gate security.' });
+      pushToast({ type: 'success', title: 'Exit Recorded', description: 'Visitor exit logged.' });
       loadLogs();
     } catch {
       pushToast({ type: 'error', title: 'Failed to record exit' });
@@ -57,9 +57,9 @@ export function VisitorLogsPage() {
         visitorName: item.visitorName,
         visitorPhone: item.visitorPhone,
         visitorCompany: item.visitorCompany || 'Frequent Visitor',
-        notes: `Marked trusted by resident for Flat #${item.residentId}`,
+        notes: `Trusted visitor for Flat #${item.residentId}`,
       });
-      pushToast({ type: 'success', title: 'Added to Trusted Visitors ⭐', description: `${item.visitorName} will now have instant gate entry without repeated calls.` });
+      pushToast({ type: 'success', title: 'Added to Trusted Visitors', description: `${item.visitorName} added to trusted visitors.` });
     } catch {
       pushToast({ type: 'error', title: 'Failed to save trusted visitor' });
     }
@@ -90,7 +90,7 @@ export function VisitorLogsPage() {
 
   return (
     <section className="space-y-6">
-      <TopBar title="Gate Entry & Visitor Pass Logs" subtitle="Track visitor invitations, resident gate approvals, active entry check-ins, trusted visitors, and exit logs." />
+      <TopBar title="Visitor Logs" />
 
       {/* Filter Tabs & Search Bar */}
       <div className="flex flex-col sm:flex-row justify-between gap-4">
@@ -103,7 +103,7 @@ export function VisitorLogsPage() {
                 filterTab === tab ? 'bg-cyan-400 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
               }`}
             >
-              {tab === 'ALL' ? 'All Visitors' : tab === 'PENDING' ? '⏳ Pending Approval' : tab === 'ACTIVE' ? '🟢 Active / Inside' : '📋 History'}
+              {tab === 'ALL' ? 'All' : tab === 'PENDING' ? 'Pending' : tab === 'ACTIVE' ? 'Active' : 'History'}
             </button>
           ))}
         </div>
@@ -171,13 +171,13 @@ export function VisitorLogsPage() {
                       onClick={() => handleApproveReject(item.id, false)}
                       className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20"
                     >
-                      🔴 REJECT ENTRY
+                      Reject
                     </button>
                     <button
                       onClick={() => handleApproveReject(item.id, true)}
                       className="rounded-xl bg-emerald-400 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-300 shadow-md"
                     >
-                      🟢 APPROVE ENTRY
+                      Approve
                     </button>
                   </>
                 )}
@@ -188,7 +188,7 @@ export function VisitorLogsPage() {
                     onClick={() => handleMarkAsTrusted(item)}
                     className="rounded-xl border border-purple-500/30 bg-purple-500/10 px-4 py-2 text-xs font-bold text-purple-300 hover:bg-purple-500/20"
                   >
-                    ⭐ Mark as Trusted Visitor
+                    Mark Trusted
                   </button>
                 )}
 
@@ -198,7 +198,7 @@ export function VisitorLogsPage() {
                     onClick={() => handleRecordExit(item.id)}
                     className="rounded-xl bg-amber-400 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300 shadow-md"
                   >
-                    🚪 Record Gate Exit
+                    Record Exit
                   </button>
                 )}
               </div>

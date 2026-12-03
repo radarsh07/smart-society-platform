@@ -37,32 +37,26 @@ export function AdminDashboardPage() {
 
   return (
     <section className="space-y-6">
-      <TopBar title="Society Admin Overview" subtitle="Real-time society governance metrics, financial trends, visitor traffic, and operational status." />
+      <TopBar title="Admin Overview" />
 
-      {/* Pending Resident Membership Alert Banner */}
       {pendingResidents.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-3xl border border-amber-500/40 bg-gradient-to-r from-amber-950/70 via-slate-900/90 to-slate-950 p-5 shadow-xl animate-in fade-in duration-300">
-          <div className="flex items-center gap-3.5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500/20 text-2xl border border-amber-500/40 animate-pulse">
-              ⏳
-            </span>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-amber-300 bg-amber-500/20 px-2.5 py-0.5 rounded-full border border-amber-500/40">
-                  {pendingResidents.length} Action Required
-                </span>
-                <span className="text-xs text-white font-bold">New Resident Registration</span>
-              </div>
-              <p className="text-xs text-slate-300 mt-1">
-                <span className="font-semibold text-white">{pendingResidents[0].fullName}</span> (@{pendingResidents[0].username}) applied for Flat {pendingResidents[0].flatNumber}, {pendingResidents[0].buildingName}.
-              </p>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border border-amber-500/40 bg-amber-950/25 p-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded-full border border-amber-500/30">
+                {pendingResidents.length} Pending
+              </span>
+              <span className="text-sm text-white font-semibold">Resident Approvals</span>
             </div>
+            <p className="text-xs text-slate-300">
+              {pendingResidents[0].fullName} (@{pendingResidents[0].username}) — Flat {pendingResidents[0].flatNumber}, {pendingResidents[0].buildingName}
+            </p>
           </div>
           <Link
             to="/residents?tab=PENDING"
-            className="rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 px-5 py-2.5 text-xs font-black text-slate-950 transition shadow-lg shadow-amber-500/25 whitespace-nowrap active:scale-95"
+            className="rounded-xl bg-amber-400 hover:bg-amber-300 px-4 py-2 text-xs font-bold text-slate-950 transition whitespace-nowrap"
           >
-            Review & Approve Application →
+            Review Applications
           </Link>
         </div>
       )}

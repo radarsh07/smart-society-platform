@@ -61,12 +61,12 @@ export function FacilitiesPage() {
   return (
     <section className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <TopBar title="Facility Booking & Amenities" subtitle="Reserve society facilities like Clubhouse, Gym, Pool, and Community Hall with slot conflict prevention." />
+        <TopBar title="Facilities" />
         <button
           onClick={() => setShowModal(true)}
           className="self-start rounded-2xl bg-cyan-400 px-5 py-3 font-semibold text-slate-950 hover:bg-cyan-300 transition-colors sm:self-auto"
         >
-          + Book Facility Slot
+          + Book Facility
         </button>
       </div>
 

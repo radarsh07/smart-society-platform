@@ -157,35 +157,27 @@ export function ResidentsPage() {
 
   return (
     <section className="space-y-6">
-      <TopBar
-        title="Resident Directory"
-        subtitle="Search, inspect, and onboard residents mapped to society buildings and flats."
-      />
+      <TopBar title="Residents" />
 
       {loading ? <LoadingSpinner /> : null}
 
       {/* Target Society Context Banner */}
       {!loading && society && (
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-3xl border border-cyan-500/30 bg-gradient-to-r from-cyan-950/40 via-slate-900/60 to-slate-950/80 p-6 backdrop-blur-md">
-          <div className="flex items-start sm:items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-cyan-400/30 bg-cyan-500/10 text-2xl shadow-lg shadow-cyan-500/10">
-              👥
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400 bg-cyan-500/15 px-2.5 py-0.5 rounded-full border border-cyan-500/30">
+                Society
+              </span>
+              <span className="text-xs text-slate-400">ID #{society.id}</span>
+              {society.registrationNumber && (
+                <span className="text-xs text-slate-400 font-mono">Reg: {society.registrationNumber}</span>
+              )}
             </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400 bg-cyan-500/15 px-2.5 py-0.5 rounded-full border border-cyan-500/30">
-                  Target Society
-                </span>
-                <span className="text-xs text-slate-400">Society ID #{society.id}</span>
-                {society.registrationNumber && (
-                  <span className="text-xs text-slate-400 font-mono">Reg: {society.registrationNumber}</span>
-                )}
-              </div>
-              <h2 className="text-xl font-bold text-white mt-1">{society.societyName}</h2>
-              <p className="text-xs text-slate-400">
-                {society.addressLine1}, {society.city}, {society.state} {society.pincode}
-              </p>
-            </div>
+            <h2 className="text-xl font-bold text-white mt-1">{society.societyName}</h2>
+            <p className="text-xs text-slate-400">
+              {society.addressLine1}, {society.city}, {society.state} {society.pincode}
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -193,14 +185,14 @@ export function ResidentsPage() {
               to="/flats"
               className="inline-flex items-center gap-2 rounded-2xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-2.5 text-xs font-semibold text-cyan-300 transition-all hover:bg-cyan-500/20"
             >
-              🚪 View Flats
+              View Flats
             </Link>
             {isAdmin && (
               <Link
                 to="/residents/new"
                 className="inline-flex items-center gap-2 rounded-2xl bg-cyan-400 px-5 py-2.5 text-xs font-bold text-slate-950 transition-all hover:bg-cyan-300 shadow-md shadow-cyan-500/20"
               >
-                ➕ Register New Resident
+                + Register Resident
               </Link>
             )}
           </div>
@@ -210,28 +202,23 @@ export function ResidentsPage() {
       {/* Pending Resident Membership Alert Banner */}
       {isAdmin && pendingApprovals.length > 0 && activeTab !== 'PENDING' && (
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-3xl border border-amber-500/40 bg-gradient-to-r from-amber-950/70 via-slate-900/90 to-slate-950 p-5 shadow-xl animate-in fade-in duration-300">
-          <div className="flex items-center gap-3.5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500/20 text-2xl border border-amber-500/40 animate-pulse">
-              ⏳
-            </span>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-amber-300 bg-amber-500/20 px-2.5 py-0.5 rounded-full border border-amber-500/40">
-                  {pendingApprovals.length} Action Required
-                </span>
-                <span className="text-xs text-white font-bold">New Resident Registration</span>
-              </div>
-              <p className="text-xs text-slate-300 mt-1">
-                <span className="font-semibold text-white">{pendingApprovals[0].fullName}</span> (@{pendingApprovals[0].username}) applied for Flat {pendingApprovals[0].flatNumber}, {pendingApprovals[0].buildingName}.
-              </p>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-black uppercase tracking-wider text-amber-300 bg-amber-500/20 px-2.5 py-0.5 rounded-full border border-amber-500/40">
+                {pendingApprovals.length} Pending
+              </span>
+              <span className="text-xs text-white font-bold">New Registration</span>
             </div>
+            <p className="text-xs text-slate-300 mt-1">
+              <span className="font-semibold text-white">{pendingApprovals[0].fullName}</span> (@{pendingApprovals[0].username}) • Flat {pendingApprovals[0].flatNumber}, {pendingApprovals[0].buildingName}
+            </p>
           </div>
           <button
             type="button"
             onClick={() => setActiveTab('PENDING')}
             className="rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 px-5 py-2.5 text-xs font-black text-slate-950 transition shadow-lg shadow-amber-500/25 whitespace-nowrap active:scale-95"
           >
-            Review & Approve Application →
+            Review Applications →
           </button>
         </div>
       )}
@@ -248,7 +235,7 @@ export function ResidentsPage() {
                 : 'border border-white/10 bg-slate-900/60 text-slate-400 hover:text-white'
             }`}
           >
-            <span>👥</span> Active Residents ({totalElements})
+            Active Residents ({totalElements})
           </button>
 
           <button
@@ -275,32 +262,15 @@ export function ResidentsPage() {
       {/* PENDING APPROVALS TAB VIEW */}
       {isAdmin && activeTab === 'PENDING' ? (
         <div className="space-y-6">
-          <div className="rounded-3xl border border-amber-500/30 bg-amber-950/20 p-6 backdrop-blur-md">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <span className="text-3xl">⏳</span>
-                <div>
-                  <h3 className="text-lg font-bold text-white">Pending Resident Applications</h3>
-                  <p className="text-xs text-amber-300/80">
-                    Review and verify new member registration requests. Approved members will immediately gain access to their flat portal.
-                  </p>
-                </div>
-              </div>
-              <div className="text-xs text-slate-400 font-mono bg-slate-950/60 px-3 py-1.5 rounded-xl border border-white/5">
-                🔒 Member passwords remain confidential and encrypted
-              </div>
-            </div>
+          <div className="rounded-3xl border border-amber-500/30 bg-amber-950/20 p-5 backdrop-blur-md">
+            <h3 className="text-lg font-bold text-white">Pending Applications</h3>
           </div>
 
           {loadingPending ? (
             <LoadingSpinner />
           ) : pendingApprovals.length === 0 ? (
-            <div className="rounded-3xl border border-white/10 bg-slate-900/40 p-12 text-center space-y-3">
-              <div className="text-4xl">✨</div>
+            <div className="rounded-3xl border border-white/10 bg-slate-900/40 p-10 text-center">
               <h3 className="text-lg font-bold text-white">No Pending Approvals</h3>
-              <p className="text-xs text-slate-400 max-w-md mx-auto">
-                All resident membership requests have been reviewed. When a prospective resident registers via the public signup portal, their application will appear here for your review.
-              </p>
             </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -313,7 +283,7 @@ export function ResidentsPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] text-slate-500 font-mono">ID #{pending.id}</span>
+                          <span className="text-[10px] text-slate-500 font-mono">#{pending.id}</span>
                           {pending.username && (
                             <span className="text-[11px] text-amber-300 font-mono font-bold bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
                               @{pending.username}
@@ -325,31 +295,25 @@ export function ResidentsPage() {
                         </h4>
                       </div>
                       <span className="inline-flex rounded-full border border-amber-500/40 bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
-                        PENDING APPROVAL
+                        PENDING
                       </span>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-bold text-cyan-300">
-                        🏢 {pending.buildingName}
+                        {pending.buildingName}
                       </span>
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs font-bold text-purple-300">
-                        🚪 Flat {pending.flatNumber}
+                        Flat {pending.flatNumber}
                       </span>
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-300">
-                        Resident Member
+                        Resident
                       </span>
                     </div>
 
-                    <div className="rounded-2xl border border-white/5 bg-slate-950/60 p-3.5 text-xs space-y-1.5">
-                      <div className="flex items-center gap-2 text-slate-300">
-                        <span className="text-slate-500">📧</span>
-                        <span className="truncate">{pending.email}</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-slate-300">
-                        <span className="text-slate-500">📞</span>
-                        <span>{pending.phoneNumber}</span>
-                      </div>
+                    <div className="rounded-2xl border border-white/5 bg-slate-950/60 p-3.5 text-xs space-y-1">
+                      <div className="text-slate-300 truncate">{pending.email}</div>
+                      <div className="text-slate-300">{pending.phoneNumber}</div>
                     </div>
                   </div>
 
@@ -360,7 +324,7 @@ export function ResidentsPage() {
                       onClick={() => handleApprove(pending.id, pending.fullName)}
                       className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-xs transition shadow-md shadow-emerald-500/20 disabled:opacity-50"
                     >
-                      {processingId === pending.id ? 'Approving...' : '✓ Approve & Activate'}
+                      {processingId === pending.id ? 'Approving...' : 'Approve'}
                     </button>
                     <button
                       type="button"
@@ -368,7 +332,7 @@ export function ResidentsPage() {
                       onClick={() => handleReject(pending.id, pending.fullName)}
                       className="py-2.5 px-4 rounded-xl border border-rose-500/40 bg-rose-950/30 hover:bg-rose-900/40 text-rose-300 font-bold text-xs transition disabled:opacity-50"
                     >
-                      ✕ Reject
+                      Reject
                     </button>
                   </div>
                 </article>
@@ -384,7 +348,7 @@ export function ResidentsPage() {
             {/* Building Filter Tabs */}
             <div>
               <label className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 block">
-                Filter by Building:
+                Building
               </label>
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -399,7 +363,7 @@ export function ResidentsPage() {
                       : 'border border-white/10 bg-slate-950/60 text-slate-400 hover:text-white'
                   }`}
                 >
-                  🏢 All Buildings ({totalElements})
+                  All ({totalElements})
                 </button>
 
                 {buildings.map(b => (
@@ -416,7 +380,7 @@ export function ResidentsPage() {
                         : 'border border-white/10 bg-slate-950/60 text-slate-400 hover:text-white'
                     }`}
                   >
-                    🏢 {b.buildingName} ({b.buildingCode})
+                    {b.buildingName} ({b.buildingCode})
                   </button>
                 ))}
               </div>
@@ -426,7 +390,7 @@ export function ResidentsPage() {
             <div className="grid gap-3 pt-3 border-t border-white/10 sm:grid-cols-2 md:grid-cols-4">
               <input
                 className="rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
-                placeholder="Search resident name"
+                placeholder="Resident name"
                 value={search.residentName ?? ''}
                 onChange={event => {
                   setSearch(current => ({ ...current, residentName: event.target.value }));
@@ -435,7 +399,7 @@ export function ResidentsPage() {
               />
               <input
                 className="rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none uppercase"
-                placeholder="Search flat number (e.g. 101)"
+                placeholder="Flat number"
                 value={search.flatNumber ?? ''}
                 onChange={event => {
                   setSearch(current => ({ ...current, flatNumber: event.target.value }));
@@ -444,7 +408,7 @@ export function ResidentsPage() {
               />
               <input
                 className="rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
-                placeholder="Search phone number"
+                placeholder="Phone number"
                 value={search.phoneNumber ?? ''}
                 onChange={event => {
                   setSearch(current => ({ ...current, phoneNumber: event.target.value }));
@@ -462,10 +426,10 @@ export function ResidentsPage() {
                   setPage(0);
                 }}
               >
-                <option value="">All Resident Statuses</option>
-                <option value="ACTIVE">🟢 ACTIVE</option>
-                <option value="INACTIVE">⚪ INACTIVE</option>
-                <option value="MOVED_OUT">🔴 MOVED_OUT</option>
+                <option value="">All Statuses</option>
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="INACTIVE">INACTIVE</option>
+                <option value="MOVED_OUT">MOVED_OUT</option>
               </select>
             </div>
           </div>
@@ -474,20 +438,14 @@ export function ResidentsPage() {
 
           {/* Empty State */}
           {!loadingResidents && items.length === 0 && (
-            <div className="rounded-3xl border border-white/10 bg-slate-900/40 p-12 text-center">
-              <div className="text-4xl mb-3">👥</div>
+            <div className="rounded-3xl border border-white/10 bg-slate-900/40 p-12 text-center space-y-3">
               <h3 className="text-lg font-bold text-white">No Residents Found</h3>
-              <p className="text-xs text-slate-400 max-w-md mx-auto mt-1 mb-4">
-                {selectedBuildingName !== 'ALL'
-                  ? `No residents currently registered in building ${selectedBuildingName}.`
-                  : 'No residents matched your current filter criteria.'}
-              </p>
               {isAdmin && (
                 <Link
                   to="/residents/new"
                   className="inline-flex items-center gap-2 rounded-2xl bg-cyan-400 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-300 transition-all"
                 >
-                  ➕ Register New Resident
+                  + Register Resident
                 </Link>
               )}
             </div>
@@ -512,7 +470,7 @@ export function ResidentsPage() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-slate-500 font-mono">ID #{resident.id}</span>
+                        <span className="text-[10px] text-slate-500 font-mono">#{resident.id}</span>
                         {resident.username && (
                           <span className="text-[11px] text-cyan-300 font-mono font-bold bg-cyan-500/10 px-2 py-0.5 rounded-md border border-cyan-500/20">
                             @{resident.username}
@@ -532,28 +490,21 @@ export function ResidentsPage() {
                   {/* Exact Location Pill */}
                   <div className="mt-4 flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-bold text-cyan-300">
-                      🏢 {resident.buildingName}
+                      {resident.buildingName}
                     </span>
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs font-bold text-purple-300">
-                      🚪 Flat {resident.flatNumber}
+                      Flat {resident.flatNumber}
                     </span>
                   </div>
 
                   {/* Contact Information */}
-                  <div className="mt-4 rounded-2xl border border-white/5 bg-slate-950/50 p-3 text-xs space-y-1.5">
-                    <div className="flex items-center gap-2 text-slate-300">
-                      <span className="text-slate-500">📧</span>
-                      <span className="truncate">{resident.email}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-slate-300">
-                      <span className="text-slate-500">📞</span>
-                      <span>{resident.phoneNumber}</span>
-                    </div>
+                  <div className="mt-4 rounded-2xl border border-white/5 bg-slate-950/50 p-3 text-xs space-y-1">
+                    <div className="text-slate-300 truncate">{resident.email}</div>
+                    <div className="text-slate-300">{resident.phoneNumber}</div>
                   </div>
 
                   {/* Actions */}
-                  <div className="mt-5 flex items-center justify-between pt-3 border-t border-white/10">
-                    <span className="text-[10px] text-slate-500">Stored in MySQL <code>residents</code></span>
+                  <div className="mt-5 flex items-center justify-end pt-3 border-t border-white/10">
                     <div className="flex items-center gap-2">
                       <Link
                         to={`/residents/${resident.id}`}

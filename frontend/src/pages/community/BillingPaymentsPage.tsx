@@ -98,8 +98,8 @@ export function BillingPaymentsPage() {
 
       pushToast({
         type: 'success',
-        title: 'Bills Generated for All Residents! 📢',
-        description: `Successfully issued "${finalType}" of ₹${Number(generateForm.amount).toLocaleString()} to all society flats.`,
+        title: 'Bills Generated',
+        description: `Issued "${finalType}" of ₹${Number(generateForm.amount).toLocaleString()} to all residents.`,
       });
       setShowGenerateModal(false);
       setGenerateForm({
@@ -154,8 +154,8 @@ export function BillingPaymentsPage() {
       setReceipt(receiptData);
       pushToast({
         type: 'success',
-        title: 'Payment Successful! 🎉',
-        description: `Dues paid. Receipt #${receiptData.receiptNumber} issued. Moved to Previous Payments.`,
+        title: 'Payment Successful',
+        description: `Receipt #${receiptData.receiptNumber} issued.`,
       });
       setPayingBill(null);
       // Reload both bills and payments so paid bill is cleared from dues and shown in history
@@ -190,12 +190,7 @@ export function BillingPaymentsPage() {
       {/* Top Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <TopBar
-          title={isAdmin ? 'Society Billing & Maintenance Dues' : 'My Society Maintenance & Dues'}
-          subtitle={
-            isAdmin
-              ? 'Issue bills to all society residents, monitor payment status, and manage financial receivables.'
-              : 'Review your outstanding invoices, pay dues via Razorpay gateway, and view payment receipts.'
-          }
+          title={isAdmin ? 'Billing & Dues' : 'My Dues'}
         />
 
         {/* Admin Controls: Generate Bill & Clear Bills */}
@@ -204,10 +199,10 @@ export function BillingPaymentsPage() {
             {bills.length > 0 && (
               <button
                 onClick={async () => {
-                  if (window.confirm("Are you sure you want to delete ALL generated maintenance bills from the admin panel?")) {
+                  if (window.confirm("Delete all generated maintenance bills?")) {
                     try {
                       await billingApi.clearAllBills();
-                      pushToast({ type: 'success', title: 'All Bills Cleared', description: 'Removed all generated maintenance bills from the system.' });
+                      pushToast({ type: 'success', title: 'All Bills Cleared', description: 'Removed all generated maintenance bills.' });
                       await loadData();
                     } catch {
                       pushToast({ type: 'error', title: 'Failed to clear bills' });
@@ -216,7 +211,7 @@ export function BillingPaymentsPage() {
                 }}
                 className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 font-bold text-rose-300 hover:bg-rose-500/20 transition-all text-xs flex items-center gap-1.5"
               >
-                <span>🗑️</span> Remove All Bills
+                Remove All Bills
               </button>
             )}
 
@@ -224,7 +219,7 @@ export function BillingPaymentsPage() {
               onClick={() => setShowGenerateModal(true)}
               className="rounded-2xl bg-cyan-400 px-5 py-3 font-bold text-slate-950 hover:bg-cyan-300 transition-all shadow-lg hover:shadow-cyan-500/20 text-xs flex items-center gap-2"
             >
-              <span>📜</span> + Generate Bill (All Residents)
+              + Generate Bill
             </button>
           </div>
         )}
@@ -240,7 +235,7 @@ export function BillingPaymentsPage() {
               : 'text-slate-400 hover:text-white hover:bg-white/5'
           }`}
         >
-          <span>⏳</span> Outstanding Bills & Dues
+          Outstanding Dues
           {pendingBills.length > 0 && (
             <span className="rounded-full bg-rose-500/30 text-rose-300 px-2 py-0.5 text-[10px] font-extrabold border border-rose-500/40">
               {pendingBills.length}
@@ -256,7 +251,7 @@ export function BillingPaymentsPage() {
               : 'text-slate-400 hover:text-white hover:bg-white/5'
           }`}
         >
-          <span>✓</span> Previous Payments & Receipts
+          Payment History
           {payments.length > 0 && (
             <span className="rounded-full bg-emerald-500/30 text-emerald-300 px-2 py-0.5 text-[10px] font-extrabold border border-emerald-500/40">
               {payments.length}
@@ -271,15 +266,7 @@ export function BillingPaymentsPage() {
       ) : activeTab === 'PENDING_DUES' ? (
         pendingBills.length === 0 ? (
           <div className="rounded-[2rem] border border-emerald-500/20 bg-emerald-950/10 p-12 text-center text-slate-400">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 text-3xl mb-3 border border-emerald-500/30">
-              ✓
-            </div>
-            <p className="text-lg font-bold text-white">No Outstanding Dues!</p>
-            <p className="mt-1 text-sm text-slate-400">
-              {isAdmin
-                ? 'All resident maintenance bills are currently clear. Use "+ Generate Bill" to issue new invoices.'
-                : 'All your society dues are fully paid. Check the "Previous Payments & Receipts" tab to see completed receipts.'}
-            </p>
+            <p className="text-lg font-bold text-white">No Outstanding Dues</p>
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -348,7 +335,7 @@ export function BillingPaymentsPage() {
                           className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-2.5 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20 transition-all"
                           title="Delete Bill"
                         >
-                          🗑️
+                          Delete
                         </button>
                       )}
 
@@ -357,11 +344,11 @@ export function BillingPaymentsPage() {
                           onClick={() => setPayingBill(bill)}
                           className="rounded-2xl bg-emerald-400 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-300 transition-all shadow-md flex items-center gap-1.5"
                         >
-                          <span>💳</span> Pay Dues
+                          Pay Dues
                         </button>
                       ) : (
                         <span className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[11px] font-bold text-amber-300">
-                          Pending Resident Payment
+                          Pending
                         </span>
                       )}
                     </div>
@@ -375,8 +362,7 @@ export function BillingPaymentsPage() {
         /* PREVIOUS PAYMENTS & RECEIPTS TAB */
         payments.length === 0 && paidBills.length === 0 ? (
           <div className="rounded-[2rem] border border-white/10 bg-white/5 p-12 text-center text-slate-400">
-            <p className="text-lg font-medium">No payment history yet</p>
-            <p className="mt-1 text-sm text-slate-500">Completed payments and official receipts will appear here.</p>
+            <p className="text-lg font-medium">No payment history</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -386,8 +372,8 @@ export function BillingPaymentsPage() {
                 className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900/60 p-5 backdrop-blur-md"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 font-bold border border-emerald-500/20 text-lg">
-                    ✓
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 font-bold border border-emerald-500/20 text-xs">
+                    PAID
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
@@ -427,7 +413,7 @@ export function BillingPaymentsPage() {
                     }}
                     className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10"
                   >
-                    View Receipt 🖨️
+                    View Receipt
                   </button>
                 </div>
               </div>
@@ -441,14 +427,9 @@ export function BillingPaymentsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md">
           <div className="w-full max-w-lg rounded-[2.5rem] border border-cyan-500/30 bg-slate-900 p-6 space-y-6 shadow-2xl animate-in zoom-in-95">
             <div className="flex justify-between items-center border-b border-white/10 pb-3">
-              <div>
-                <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                  <span>📜</span> Generate Society Maintenance Bill
-                </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  This will generate and assign this invoice to <span className="text-cyan-300 font-bold">ALL registered resident flats</span>.
-                </p>
-              </div>
+              <h2 className="text-lg font-bold text-white">
+                Generate Maintenance Bill
+              </h2>
               <button onClick={() => setShowGenerateModal(false)} className="text-slate-400 hover:text-white font-bold text-lg">
                 ✕
               </button>
@@ -541,7 +522,7 @@ export function BillingPaymentsPage() {
                   disabled={generating}
                   className="flex-1 rounded-2xl bg-cyan-400 py-3 font-bold text-slate-950 hover:bg-cyan-300 transition-all text-xs shadow-lg"
                 >
-                  {generating ? 'Issuing to All Residents...' : 'Generate & Issue Bills 🚀'}
+                  {generating ? 'Issuing Bills...' : 'Generate Bills'}
                 </button>
               </div>
             </form>
@@ -554,14 +535,9 @@ export function BillingPaymentsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md">
           <div className="w-full max-w-md rounded-[2.5rem] border border-cyan-500/40 bg-slate-900 p-6 space-y-6 shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
-              <div className="flex items-center gap-3">
-                <div className="rounded-2xl bg-blue-600/20 p-2.5 border border-blue-500/30 text-blue-400 font-black text-xl">
-                  💳
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-white">Razorpay Payment Gateway</h3>
-                  <p className="text-[11px] text-slate-400">Shiv Elite Township Housing Society</p>
-                </div>
+              <div>
+                <h3 className="text-base font-bold text-white">Razorpay Checkout</h3>
+                <p className="text-[11px] text-slate-400">Society Payment</p>
               </div>
               <button onClick={() => setPayingBill(null)} className="text-slate-400 hover:text-white text-lg font-bold">
                 ✕
@@ -569,7 +545,7 @@ export function BillingPaymentsPage() {
             </div>
 
             <div className="rounded-2xl bg-slate-950 p-4 border border-white/10 space-y-2">
-              <p className="text-xs text-slate-400">Paying for Invoice:</p>
+              <p className="text-xs text-slate-400">Invoice</p>
               <div className="flex justify-between items-center">
                 <span className="font-bold text-white text-sm">{payingBill.billNumber}</span>
                 <span className="font-mono font-extrabold text-lg text-emerald-400">
@@ -577,13 +553,13 @@ export function BillingPaymentsPage() {
                 </span>
               </div>
               {payingBill.items?.[0]?.name && (
-                <p className="text-xs text-cyan-300 font-medium">Type: {payingBill.items[0].name}</p>
+                <p className="text-xs text-cyan-300 font-medium">{payingBill.items[0].name}</p>
               )}
             </div>
 
             {/* Payment Method Selector */}
             <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400">Select Payment Method</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400">Payment Method</label>
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
@@ -592,7 +568,6 @@ export function BillingPaymentsPage() {
                     paymentMethod === 'UPI' ? 'border-cyan-400 bg-cyan-500/20 text-cyan-300' : 'border-white/10 bg-slate-950 text-slate-400'
                   }`}
                 >
-                  <span className="block text-base mb-1">📱</span>
                   <span>UPI / QR</span>
                 </button>
                 <button
@@ -602,8 +577,7 @@ export function BillingPaymentsPage() {
                     paymentMethod === 'CARD' ? 'border-cyan-400 bg-cyan-500/20 text-cyan-300' : 'border-white/10 bg-slate-950 text-slate-400'
                   }`}
                 >
-                  <span className="block text-base mb-1">💳</span>
-                  <span>Debit/Credit</span>
+                  <span>Card</span>
                 </button>
                 <button
                   type="button"
@@ -612,7 +586,6 @@ export function BillingPaymentsPage() {
                     paymentMethod === 'NETBANKING' ? 'border-cyan-400 bg-cyan-500/20 text-cyan-300' : 'border-white/10 bg-slate-950 text-slate-400'
                   }`}
                 >
-                  <span className="block text-base mb-1">🏦</span>
                   <span>NetBanking</span>
                 </button>
               </div>
@@ -626,8 +599,8 @@ export function BillingPaymentsPage() {
                 className="w-full rounded-2xl bg-emerald-400 py-3.5 text-sm font-bold text-slate-950 hover:bg-emerald-300 transition-all shadow-lg hover:shadow-emerald-500/20"
               >
                 {processing
-                  ? 'Processing Secure Payment...'
-                  : `Complete Payment (₹${(payingBill.outstandingAmount > 0 ? payingBill.outstandingAmount : payingBill.totalAmount).toLocaleString()})`}
+                  ? 'Processing...'
+                  : `Pay ₹${(payingBill.outstandingAmount > 0 ? payingBill.outstandingAmount : payingBill.totalAmount).toLocaleString()}`}
               </button>
             </div>
           </div>
@@ -638,12 +611,9 @@ export function BillingPaymentsPage() {
       {receipt && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md">
           <div className="w-full max-w-lg rounded-[2.5rem] border border-emerald-500/40 bg-slate-900 p-8 space-y-6 shadow-2xl animate-in zoom-in-95">
-            <div className="text-center space-y-2">
-              <div className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-3xl">
-                ✓
-              </div>
-              <h2 className="text-2xl font-extrabold text-white">Payment Successful</h2>
-              <p className="text-xs text-emerald-300 font-semibold">Official Society Payment Receipt</p>
+            <div className="text-center space-y-1">
+              <h2 className="text-2xl font-extrabold text-white">Payment Receipt</h2>
+              <p className="text-xs text-emerald-300 font-semibold">Paid</p>
             </div>
 
             <div className="rounded-2xl bg-slate-950 p-6 border border-white/10 space-y-3 text-xs font-mono">
@@ -668,7 +638,7 @@ export function BillingPaymentsPage() {
                 <span className="text-white">{receipt.date}</span>
               </div>
               <div className="flex justify-between pt-2 text-base font-bold">
-                <span className="text-white">Total Amount Paid:</span>
+                <span className="text-white">Total Paid:</span>
                 <span className="text-emerald-400 font-extrabold">₹{receipt.amount.toLocaleString()}</span>
               </div>
             </div>
@@ -679,14 +649,14 @@ export function BillingPaymentsPage() {
                 onClick={() => window.print()}
                 className="flex-1 rounded-2xl border border-white/10 bg-slate-800 py-3 text-xs font-bold text-white hover:bg-slate-700"
               >
-                🖨️ Print Receipt
+                Print Receipt
               </button>
               <button
                 type="button"
                 onClick={() => setReceipt(null)}
                 className="flex-1 rounded-2xl bg-cyan-400 py-3 text-xs font-bold text-slate-950 hover:bg-cyan-300"
               >
-                Close Receipt
+                Close
               </button>
             </div>
           </div>

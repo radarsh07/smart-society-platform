@@ -88,7 +88,7 @@ export function VisitorManagementPage() {
 
   return (
     <section className="space-y-8">
-      <TopBar title="Visitor & Identity Access" subtitle="Issue visitor passes, manage trusted visitors, and register service providers." />
+      <TopBar title="Visitor Access" />
       <div className="grid gap-6 xl:grid-cols-3">
         <form onSubmit={handleInvitationSubmit} className="rounded-[2rem] border border-white/10 bg-slate-900/70 p-6">
           <h2 className="text-xl font-semibold text-white">Issue visitor invitation</h2>

@@ -61,24 +61,24 @@ export function ResidentDashboardPage() {
     setCopiedToken(true);
     pushToast({
       type: 'success',
-      title: 'Token Copied! 📋',
-      description: `Gate token "${gatePassToken}" copied to clipboard. Share with security guard for fast clearance.`,
+      title: 'Token Copied',
+      description: `Gate token ${gatePassToken} copied to clipboard.`,
     });
     setTimeout(() => setCopiedToken(false), 3000);
   };
 
   const handleSharePass = async () => {
-    const shareText = `🏢 Society Gate Entry Pass\nResident: ${residentName} (Flat ${flatNumber}, ${buildingName})\nPass Token: ${gatePassToken}\nPlease show this token at Security Gate #1 for fast entry clearance.`;
+    const shareText = `Society Gate Pass\nResident: ${residentName} (Flat ${flatNumber}, ${buildingName})\nToken: ${gatePassToken}`;
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: `Gate Entry Pass - Flat ${flatNumber}`,
+          title: `Gate Pass - Flat ${flatNumber}`,
           text: shareText,
         });
         pushToast({
           type: 'success',
-          title: 'Gate Pass Shared 📲',
-          description: 'Pass details sent via mobile share.',
+          title: 'Gate Pass Shared',
+          description: 'Pass details shared.',
         });
         return;
       } catch {
@@ -93,12 +93,12 @@ export function ResidentDashboardPage() {
     try {
       await visitorApi.approveInvitation(invitationId, {
         passStatus: 'APPROVED',
-        notes: `Approved by resident ${residentName} from mobile/resident portal`,
+        notes: `Approved by resident ${residentName}`,
       });
       pushToast({
         type: 'success',
-        title: 'Visitor Pass Approved! 🟢',
-        description: `Access granted for ${visitorName}. Gate security barrier can now open.`,
+        title: 'Visitor Approved',
+        description: `Entry granted for ${visitorName}.`,
       });
       loadAllData();
     } catch (err: any) {
@@ -117,12 +117,12 @@ export function ResidentDashboardPage() {
     try {
       await visitorApi.approveInvitation(invitationId, {
         passStatus: 'REJECTED',
-        notes: `Rejected by resident ${residentName} from resident portal`,
+        notes: `Rejected by resident ${residentName}`,
       });
       pushToast({
         type: 'error',
-        title: 'Visitor Denied 🔴',
-        description: `Entry denied for ${visitorName}. Security guard instructed to turn visitor away.`,
+        title: 'Visitor Denied',
+        description: `Entry denied for ${visitorName}.`,
       });
       loadAllData();
     } catch (err: any) {
@@ -143,12 +143,12 @@ export function ResidentDashboardPage() {
         visitorName: item.visitorName,
         visitorPhone: item.visitorPhone,
         visitorCompany: item.visitorCompany || 'Frequent Guest',
-        notes: `Pre-authorized trusted visitor for Flat ${flatNumber}`,
+        notes: `Trusted visitor for Flat ${flatNumber}`,
       });
       pushToast({
         type: 'success',
-        title: 'Added to Trusted Visitors ⭐',
-        description: `${item.visitorName} will now have automated instant gate entry without repeated calls.`,
+        title: 'Trusted Visitor Added',
+        description: `${item.visitorName} added to trusted visitors.`,
       });
       loadAllData();
     } catch (err: any) {
@@ -164,40 +164,33 @@ export function ResidentDashboardPage() {
 
   return (
     <section className="space-y-6">
-      <TopBar
-        title="Resident Dashboard & Security Hub"
-        subtitle={`Welcome back, ${residentName}! Manage your digital gate pass, approve visitors at the gate, track tickets, and pay dues.`}
-      />
+      <TopBar title="Resident Dashboard" />
 
       {/* 1. PERMANENT DIGITAL GATE PASS CARD (HERO) */}
-      <div className="relative overflow-hidden rounded-[2.5rem] border border-emerald-500/30 bg-gradient-to-br from-emerald-950/80 via-slate-900/90 to-slate-950 p-6 sm:p-8 backdrop-blur-xl shadow-2xl">
+      <div className="relative overflow-hidden rounded-[2rem] border border-emerald-500/30 bg-gradient-to-br from-emerald-950/80 via-slate-900/90 to-slate-950 p-6 sm:p-8 backdrop-blur-xl shadow-2xl">
         <div className="absolute -right-12 -top-12 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
 
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-          <div className="space-y-3 max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold uppercase tracking-wider">
-              <span>🛡️</span> VERIFIED SOCIETY RESIDENT • PERMANENT PASS
+          <div className="space-y-2 max-w-xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
+              Resident Gate Pass
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
               {residentName} <span className="text-emerald-400 font-mono text-xl sm:text-2xl">({flatNumber} - {buildingName})</span>
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              This is your permanent digital gate clearance token. Share or present this code to the gate security guard
-              for instantaneous RFID/barrier opening without delays or manual questioning.
-            </p>
           </div>
 
           {/* Token Box & Actions */}
-          <div className="w-full lg:w-auto rounded-3xl border border-emerald-500/40 bg-slate-950/80 p-5 space-y-4 shadow-xl">
+          <div className="w-full lg:w-auto rounded-2xl border border-emerald-500/30 bg-slate-950/80 p-5 space-y-4 shadow-xl">
             <div className="text-center space-y-1">
               <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                Official Gate Pass Token
+                Pass Token
               </span>
               <div className="font-mono text-2xl sm:text-3xl font-black text-emerald-400 tracking-wider">
                 {gatePassToken}
               </div>
               <span className="inline-block text-[10px] text-emerald-300 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-md">
-                BARRIER AUTO-CLEARANCE ENABLED 🟢
+                Active
               </span>
             </div>
 
@@ -207,7 +200,6 @@ export function ResidentDashboardPage() {
                 onClick={handleSharePass}
                 className="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-md shadow-emerald-500/20 active:scale-95"
               >
-                <span>📲</span>
                 <span>Share Pass</span>
               </button>
               <button
@@ -215,162 +207,126 @@ export function ResidentDashboardPage() {
                 onClick={handleCopyToken}
                 className="flex-1 px-4 py-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 font-bold text-xs transition flex items-center justify-center gap-1.5 active:scale-95"
               >
-                <span>{copiedToken ? '✓ Copied' : '📋 Copy'}</span>
+                <span>{copiedToken ? 'Copied' : 'Copy Token'}</span>
               </button>
               <Link
                 to="/visitors/entry"
                 className="flex-1 px-4 py-2.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 font-bold text-xs transition text-center flex items-center justify-center gap-1.5 active:scale-95"
               >
-                <span>🚗 Test</span>
+                <span>Invite Visitor</span>
               </Link>
             </div>
           </div>
         </div>
       </div>
 
-      {/* MOBILE QUICK ACTION SHORTCUTS (Visible primarily on mobile & tablet) */}
+      {/* MOBILE QUICK ACTION SHORTCUTS */}
       <div className="lg:hidden space-y-2">
-        <div className="flex items-center justify-between px-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            Resident Quick Actions
-          </span>
-          <span className="text-[10px] text-emerald-400 font-semibold">1-Tap Shortcuts</span>
-        </div>
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
+          Quick Actions
+        </span>
         <div className="grid grid-cols-3 gap-2.5">
           <Link
             to="/visitors/entry"
             className="flex flex-col items-center justify-center p-3 rounded-2xl border border-white/10 bg-slate-900/70 hover:bg-slate-900 text-center active:scale-95 transition shadow-sm"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xl mb-1.5">
-              🎟️
-            </span>
             <span className="text-xs font-bold text-white">Invite Guest</span>
-            <span className="text-[10px] text-slate-400">Fast Pass</span>
+            <span className="text-[10px] text-slate-400">Gate Pass</span>
           </Link>
 
           <Link
             to="/billing"
             className="flex flex-col items-center justify-center p-3 rounded-2xl border border-white/10 bg-slate-900/70 hover:bg-slate-900 text-center active:scale-95 transition shadow-sm"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-xl mb-1.5">
-              💳
-            </span>
             <span className="text-xs font-bold text-white">Pay Dues</span>
-            <span className="text-[10px] text-slate-400">Bills & UPI</span>
+            <span className="text-[10px] text-slate-400">Billing</span>
           </Link>
 
           <Link
             to="/complaints"
             className="flex flex-col items-center justify-center p-3 rounded-2xl border border-white/10 bg-slate-900/70 hover:bg-slate-900 text-center active:scale-95 transition shadow-sm"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/15 border border-rose-500/30 text-xl mb-1.5">
-              🎫
-            </span>
-            <span className="text-xs font-bold text-white">Raise Issue</span>
-            <span className="text-[10px] text-slate-400">Complaints</span>
+            <span className="text-xs font-bold text-white">Complaints</span>
+            <span className="text-[10px] text-slate-400">Support</span>
           </Link>
 
           <Link
             to="/parcels"
             className="flex flex-col items-center justify-center p-3 rounded-2xl border border-white/10 bg-slate-900/70 hover:bg-slate-900 text-center active:scale-95 transition shadow-sm"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/30 text-xl mb-1.5">
-              📦
-            </span>
             <span className="text-xs font-bold text-white">Parcels</span>
-            <span className="text-[10px] text-slate-400">Gate Delivery</span>
+            <span className="text-[10px] text-slate-400">Deliveries</span>
           </Link>
 
           <Link
             to="/facilities"
             className="flex flex-col items-center justify-center p-3 rounded-2xl border border-white/10 bg-slate-900/70 hover:bg-slate-900 text-center active:scale-95 transition shadow-sm"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/15 border border-purple-500/30 text-xl mb-1.5">
-              🏊
-            </span>
-            <span className="text-xs font-bold text-white">Clubhouse</span>
-            <span className="text-[10px] text-slate-400">Amenities</span>
+            <span className="text-xs font-bold text-white">Facilities</span>
+            <span className="text-[10px] text-slate-400">Bookings</span>
           </Link>
 
           <Link
             to="/services"
             className="flex flex-col items-center justify-center p-3 rounded-2xl border border-white/10 bg-slate-900/70 hover:bg-slate-900 text-center active:scale-95 transition shadow-sm"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/15 border border-teal-500/30 text-xl mb-1.5">
-              ⚡
-            </span>
             <span className="text-xs font-bold text-white">Services</span>
-            <span className="text-[10px] text-slate-400">Electrician/Maid</span>
+            <span className="text-[10px] text-slate-400">Home Care</span>
           </Link>
         </div>
       </div>
 
-      {/* 2. REAL-TIME VISITOR GATE APPROVALS CENTER */}
-      <div className="rounded-[2.5rem] border border-amber-500/30 bg-slate-900/80 p-6 sm:p-7 backdrop-blur-xl shadow-xl space-y-5">
+      {/* 2. VISITOR GATE APPROVALS */}
+      <div className="rounded-[2rem] border border-amber-500/30 bg-slate-900/80 p-6 sm:p-7 backdrop-blur-xl shadow-xl space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-500/20 text-2xl border border-amber-500/40 animate-pulse">
-              🚨
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                Live Visitor Gate Approvals
-                {pendingVisitors.length > 0 && (
-                  <span className="rounded-full bg-amber-500 text-slate-950 text-xs font-black px-2.5 py-0.5">
-                    {pendingVisitors.length} PENDING
-                  </span>
-                )}
-              </h3>
-              <p className="text-xs text-slate-400">
-                Incoming friends, family, and delivery personnel currently waiting at Gate #1 for your approval.
-              </p>
-            </div>
-          </div>
+          <h3 className="text-lg font-bold text-white flex items-center gap-2">
+            Visitor Approvals
+            {pendingVisitors.length > 0 && (
+              <span className="rounded-full bg-amber-500 text-slate-950 text-xs font-black px-2.5 py-0.5">
+                {pendingVisitors.length} PENDING
+              </span>
+            )}
+          </h3>
 
           <div className="flex items-center gap-2">
             <button
               onClick={loadAllData}
-              className="text-xs px-3.5 py-2 rounded-xl border border-white/10 bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition flex items-center gap-1.5"
+              className="text-xs px-3.5 py-2 rounded-xl border border-white/10 bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition"
             >
-              <span>🔄</span> Refresh Status
+              Refresh
             </button>
             <Link
               to="/visitors/logs"
               className="text-xs px-3.5 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 hover:bg-cyan-500/20 text-cyan-300 font-semibold transition"
             >
-              View Full Logs →
+              Visitor Logs →
             </Link>
           </div>
         </div>
 
         {/* Pending Visitor Cards */}
         {pendingVisitors.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/10 bg-white/5 p-8 text-center space-y-2">
-            <span className="text-3xl block">🛡️</span>
-            <p className="text-sm font-semibold text-slate-300">No pending visitor approval requests right now</p>
-            <p className="text-xs text-slate-400 max-w-md mx-auto">
-              When a guest or friend arrives at the gate, the security guard will prompt an entry verification here.
-              The barrier remains locked until you grant approval.
-            </p>
+          <div className="rounded-2xl border border-dashed border-white/10 bg-white/5 p-6 text-center">
+            <p className="text-sm font-medium text-slate-400">No pending visitor approvals</p>
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {pendingVisitors.map((v) => (
               <div
                 key={v.id}
-                className="rounded-3xl border-2 border-amber-500/50 bg-gradient-to-br from-amber-950/40 via-slate-900 to-slate-950 p-5 space-y-4 shadow-xl"
+                className="rounded-3xl border border-amber-500/40 bg-slate-950/70 p-5 space-y-4 shadow-xl"
               >
                 <div className="flex items-start justify-between">
                   <div className="space-y-1">
                     <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                      WAITING AT GATE #1 ⏳
+                      WAITING AT GATE
                     </span>
                     <h4 className="text-lg font-bold text-white">{v.visitorName}</h4>
                     <p className="text-xs text-slate-300 font-mono">
                       Phone: <span className="text-cyan-300 font-bold">{v.visitorPhone}</span>
                     </p>
                     <p className="text-xs text-slate-400">
-                      Category: {v.visitorCompany || 'Friends & Family'} • Purpose: {v.purpose || 'Personal Visit'}
+                      {v.visitorCompany || 'Guest'} • {v.purpose || 'Personal Visit'}
                     </p>
                   </div>
                   <span className="font-mono text-xs text-slate-400 bg-slate-950 px-2.5 py-1 rounded-lg border border-white/10">
@@ -382,16 +338,16 @@ export function ResidentDashboardPage() {
                   <button
                     disabled={actionLoadingId === v.id}
                     onClick={() => handleRejectVisitor(v.id, v.visitorName)}
-                    className="flex-1 py-3 rounded-2xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-bold text-xs transition disabled:opacity-50"
+                    className="flex-1 py-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-bold text-xs transition disabled:opacity-50"
                   >
-                    <span>🔴 Reject Entry</span>
+                    Reject
                   </button>
                   <button
                     disabled={actionLoadingId === v.id}
                     onClick={() => handleApproveVisitor(v.id, v.visitorName)}
-                    className="flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-bold text-xs transition shadow-lg shadow-emerald-500/20 disabled:opacity-50"
+                    className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-bold text-xs transition shadow-lg shadow-emerald-500/20 disabled:opacity-50"
                   >
-                    <span>🟢 Approve & Open Barrier</span>
+                    Approve Entry
                   </button>
                 </div>
               </div>
@@ -403,7 +359,7 @@ export function ResidentDashboardPage() {
         {activeVisitors.length > 0 && (
           <div className="pt-2 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Approved Guests Currently Inside Society ({activeVisitors.length}):
+              Active Guests ({activeVisitors.length})
             </h4>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {activeVisitors.slice(0, 3).map((av) => (
@@ -415,7 +371,7 @@ export function ResidentDashboardPage() {
                     <div className="flex items-center justify-between">
                       <h5 className="font-bold text-white text-sm">{av.visitorName}</h5>
                       <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md">
-                        APPROVED 🟢
+                        APPROVED
                       </span>
                     </div>
                     <p className="text-xs text-slate-400 font-mono mt-0.5">{av.visitorPhone}</p>
@@ -425,7 +381,7 @@ export function ResidentDashboardPage() {
                     onClick={() => handleMarkAsTrusted(av)}
                     className="w-full mt-2 py-1.5 rounded-xl border border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 font-bold text-[11px] transition"
                   >
-                    ⭐ Mark as Trusted Visitor
+                    Mark as Trusted
                   </button>
                 </div>
               ))}
@@ -436,55 +392,51 @@ export function ResidentDashboardPage() {
 
       {/* 3. SOCIETY METRICS OVERVIEW */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card title="Pending Dues" value={`₹${data?.pendingBills ?? 0}`} label="Pay Online" to="/billing" color="amber" />
-        <Card title="Active Tickets" value={data?.activeComplaints ?? 0} label="View Complaints" to="/complaints" color="cyan" />
-        <Card title="Facility Bookings" value={data?.upcomingFacilityBookings ?? 0} label="Book Amenities" to="/facilities" color="emerald" />
-        <Card title="Parcel Deliveries" value={data?.parcelNotifications ?? 0} label="View Parcels" to="/parcels" color="rose" />
+        <Card title="Pending Dues" value={`₹${data?.pendingBills ?? 0}`} label="Pay Now" to="/billing" color="amber" />
+        <Card title="Active Tickets" value={data?.activeComplaints ?? 0} label="Complaints" to="/complaints" color="cyan" />
+        <Card title="Facility Bookings" value={data?.upcomingFacilityBookings ?? 0} label="Facilities" to="/facilities" color="emerald" />
+        <Card title="Parcel Deliveries" value={data?.parcelNotifications ?? 0} label="Parcels" to="/parcels" color="rose" />
       </div>
 
-      {/* 4. QUICK ACTIONS & TRUSTED SYSTEM */}
+      {/* 4. QUICK ACTIONS & PASS GUIDE */}
       <div className="grid gap-6 md:grid-cols-2">
         <div className="rounded-3xl border border-white/10 bg-slate-900/60 p-6 space-y-4">
-          <h3 className="text-lg font-bold text-white">Quick Community Actions</h3>
+          <h3 className="text-lg font-bold text-white">Quick Actions</h3>
           <div className="grid grid-cols-2 gap-3">
-            <Link to="/visitors/entry" className="rounded-2xl border border-white/10 bg-slate-950 p-4 hover:border-cyan-400 transition-colors text-center">
-              <span className="text-2xl">🎟️</span>
-              <p className="mt-2 text-sm font-semibold text-white">Invite Visitor</p>
-              <p className="text-xs text-slate-400">Generate Pass</p>
+            <Link to="/visitors/entry" className="rounded-2xl border border-white/10 bg-slate-950 p-4 hover:border-cyan-400 transition-colors">
+              <p className="text-sm font-semibold text-white">Invite Visitor</p>
+              <p className="text-xs text-slate-400 mt-1">Create Gate Pass</p>
             </Link>
-            <Link to="/services" className="rounded-2xl border border-white/10 bg-slate-950 p-4 hover:border-cyan-400 transition-colors text-center">
-              <span className="text-2xl">⚡</span>
-              <p className="mt-2 text-sm font-semibold text-white">Book Service</p>
-              <p className="text-xs text-slate-400">Electrician/Plumber</p>
+            <Link to="/services" className="rounded-2xl border border-white/10 bg-slate-950 p-4 hover:border-cyan-400 transition-colors">
+              <p className="text-sm font-semibold text-white">Book Service</p>
+              <p className="text-xs text-slate-400 mt-1">Home Maintenance</p>
             </Link>
-            <Link to="/marketplace" className="rounded-2xl border border-white/10 bg-slate-950 p-4 hover:border-cyan-400 transition-colors text-center">
-              <span className="text-2xl">🏷️</span>
-              <p className="mt-2 text-sm font-semibold text-white">Marketplace</p>
-              <p className="text-xs text-slate-400">Post Item for Sale</p>
+            <Link to="/marketplace" className="rounded-2xl border border-white/10 bg-slate-950 p-4 hover:border-cyan-400 transition-colors">
+              <p className="text-sm font-semibold text-white">Marketplace</p>
+              <p className="text-xs text-slate-400 mt-1">Buy & Sell</p>
             </Link>
-            <Link to="/to-let" className="rounded-2xl border border-white/10 bg-slate-950 p-4 hover:border-cyan-400 transition-colors text-center">
-              <span className="text-2xl">🔑</span>
-              <p className="mt-2 text-sm font-semibold text-white">To-Let Rentals</p>
-              <p className="text-xs text-slate-400">List Rental Flat</p>
+            <Link to="/to-let" className="rounded-2xl border border-white/10 bg-slate-950 p-4 hover:border-cyan-400 transition-colors">
+              <p className="text-sm font-semibold text-white">To-Let</p>
+              <p className="text-xs text-slate-400 mt-1">Rental Listings</p>
             </Link>
           </div>
         </div>
 
         <div className="rounded-3xl border border-white/10 bg-slate-900/60 p-6 space-y-4">
-          <h3 className="text-lg font-bold text-white">Trusted Visitor & Security System</h3>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            Visitors marked as <strong>Trusted Visitor</strong> (daily maid, cook, milkman, frequent guest) bypass
-            repetitive gate verification calls at the entrance.
-          </p>
+          <h3 className="text-lg font-bold text-white">Trusted Visitors</h3>
           <div className="rounded-2xl bg-cyan-500/10 border border-cyan-500/20 p-4 space-y-2">
-            <p className="text-xs font-semibold text-cyan-300">Fast Gate Clearance Workflow:</p>
-            <ol className="text-xs text-slate-300 space-y-1 list-decimal list-inside leading-relaxed">
-              <li>Permanent resident presents token <strong>{gatePassToken}</strong> at gate terminal.</li>
-              <li>New guests arrive at main gate & provide their phone number to security guard.</li>
-              <li>Guard sends entry request which appears above in real-time.</li>
-              <li>Once you tap <strong>Approve</strong>, the gate barrier automatically clears for entry.</li>
-            </ol>
+            <p className="text-xs font-semibold text-cyan-300">Gate Pass Token</p>
+            <p className="text-sm font-mono text-white">{gatePassToken}</p>
+            <p className="text-xs text-slate-400">
+              Trusted visitors enter directly without gate approval prompts.
+            </p>
           </div>
+          <Link
+            to="/visitors/entry"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-400 hover:text-cyan-300"
+          >
+            Manage Visitors →
+          </Link>
         </div>
       </div>
     </section>

@@ -18,42 +18,42 @@ export function EmergencySosModal({ isOpen, onClose }: EmergencySosModalProps) {
   const emergencyContacts = [
     {
       title: 'Gate Security Intercom',
-      subtitle: 'Main Security Gate & Guard Desk #1',
+      subtitle: 'Security Desk #1',
       number: '+91 98765 43210',
       dialNumber: 'tel:9876543210',
-      icon: '🛡️',
+      tag: 'SEC',
       color: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
     },
     {
       title: 'Ambulance / Medical',
-      subtitle: 'Nearest Emergency Care & First Aid',
-      number: '108 (Emergency)',
+      subtitle: 'Emergency Medical',
+      number: '108',
       dialNumber: 'tel:108',
-      icon: '🚑',
+      tag: 'MED',
       color: 'border-rose-500/30 bg-rose-500/10 text-rose-300',
     },
     {
       title: 'Fire Brigade',
-      subtitle: 'Emergency Fire Department Response',
-      number: '101 (Fire Control)',
+      subtitle: 'Fire Department',
+      number: '101',
       dialNumber: 'tel:101',
-      icon: '🚒',
+      tag: 'FIRE',
       color: 'border-orange-500/30 bg-orange-500/10 text-orange-300',
     },
     {
       title: 'Police Control Room',
-      subtitle: 'Local Station Security & Patrol',
+      subtitle: 'Police Helpline',
       number: '100 / 112',
       dialNumber: 'tel:100',
-      icon: '🚓',
+      tag: 'POL',
       color: 'border-blue-500/30 bg-blue-500/10 text-blue-300',
     },
     {
       title: 'Lift / Power Breakdown',
-      subtitle: '24/7 Society Maintenance & Technician',
+      subtitle: '24/7 Maintenance',
       number: '+91 98765 00000',
       dialNumber: 'tel:9876500000',
-      icon: '⚡',
+      tag: 'MAINT',
       color: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300',
     },
   ];
@@ -74,8 +74,8 @@ export function EmergencySosModal({ isOpen, onClose }: EmergencySosModalProps) {
       setSosSent(true);
       pushToast({
         type: 'error',
-        title: '🚨 SOS Distress Alert Dispatched!',
-        description: `High-priority emergency alert sent to Gate Security Desk for ${user?.fullName || user?.username || 'Resident'}. Security has been notified.`,
+        title: 'SOS Alert Sent',
+        description: `Emergency alert sent to Gate Security for ${user?.fullName || user?.username || 'Resident'}.`,
       });
     }, 1200);
   };
@@ -86,16 +86,13 @@ export function EmergencySosModal({ isOpen, onClose }: EmergencySosModalProps) {
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/10 pb-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-500/20 border border-rose-500/40 text-xl animate-pulse">
-              🚨
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/20 border border-rose-500/40 text-xs font-black text-rose-400">
+              SOS
             </span>
             <div>
               <h3 className="text-lg font-bold text-white leading-tight">
                 Emergency & SOS Helpline
               </h3>
-              <p className="text-xs text-rose-300 font-medium">
-                Tap to dial directly from your phone
-              </p>
             </div>
           </div>
           <button
@@ -111,13 +108,10 @@ export function EmergencySosModal({ isOpen, onClose }: EmergencySosModalProps) {
         <div className="rounded-2xl border border-rose-500/50 bg-gradient-to-r from-rose-950/60 to-red-950/60 p-4 space-y-3">
           <div className="flex items-start justify-between">
             <div>
-              <h4 className="text-sm font-extrabold text-rose-200">Silent Guard Distress Alert</h4>
-              <p className="text-[11px] text-slate-300 leading-snug mt-0.5">
-                Instantly notifies on-duty security guard with your flat details.
-              </p>
+              <h4 className="text-sm font-extrabold text-rose-200">Silent Guard Alert</h4>
             </div>
             <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">
-              Active Mode
+              Active
             </span>
           </div>
 
@@ -131,12 +125,11 @@ export function EmergencySosModal({ isOpen, onClose }: EmergencySosModalProps) {
                 : 'bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white shadow-rose-600/30 active:scale-98'
             }`}
           >
-            <span>{sosSent ? '✓' : '🚨'}</span>
             <span>
               {sending
-                ? 'Transmitting Emergency Alert...'
+                ? 'Sending Alert...'
                 : sosSent
-                ? 'Distress Alert Active at Gate Desk'
+                ? 'Alert Sent to Gate Security'
                 : 'Send Emergency Distress Alert'}
             </span>
           </button>
@@ -145,7 +138,7 @@ export function EmergencySosModal({ isOpen, onClose }: EmergencySosModalProps) {
         {/* Tap to Call Quick Helplines */}
         <div className="space-y-2">
           <p className="text-[10px] uppercase font-bold tracking-wider text-slate-400 px-1">
-            Tap to Call Direct Lines (Mobile)
+            Direct Helplines
           </p>
           <div className="space-y-2">
             {emergencyContacts.map((contact) => (
@@ -155,20 +148,17 @@ export function EmergencySosModal({ isOpen, onClose }: EmergencySosModalProps) {
                 className="flex items-center justify-between rounded-2xl border border-white/10 bg-slate-950/60 hover:bg-slate-950 p-3.5 transition-all active:scale-98"
               >
                 <div className="flex items-center gap-3">
-                  <span className={`flex h-10 w-10 items-center justify-center rounded-xl border text-lg ${contact.color}`}>
-                    {contact.icon}
+                  <span className={`flex h-9 w-11 items-center justify-center rounded-xl border text-[10px] font-black ${contact.color}`}>
+                    {contact.tag}
                   </span>
                   <div>
                     <h5 className="text-xs font-bold text-white">{contact.title}</h5>
                     <p className="text-[11px] text-slate-400">{contact.subtitle}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 px-2.5 py-1 rounded-lg border border-cyan-500/20">
-                    {contact.number}
-                  </span>
-                  <span className="text-emerald-400 text-base">📞</span>
-                </div>
+                <span className="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 px-2.5 py-1 rounded-lg border border-cyan-500/20">
+                  {contact.number}
+                </span>
               </a>
             ))}
           </div>

@@ -92,7 +92,7 @@ export function SocietyPage() {
 
   return (
     <section>
-      <TopBar title="Society Master" subtitle="Manage society details, registration, and addresses stored in MySQL." />
+      <TopBar title="Society" />
       {loading ? <LoadingSpinner /> : null}
       {!loading && society ? (
         <div className="mb-6 grid gap-4 md:grid-cols-3">

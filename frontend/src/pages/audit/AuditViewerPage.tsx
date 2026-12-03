@@ -28,7 +28,7 @@ export function AuditViewerPage() {
 
   return (
     <section className="space-y-6">
-      <TopBar title="System Audit & Security Logs" subtitle="Immutable audit trail of authentication events, gate entries, document requests, and payment transactions." />
+      <TopBar title="Audit Logs" />
 
       {/* Filter Bar */}
       <div className="flex flex-wrap gap-4 rounded-3xl border border-white/10 bg-slate-900/60 p-4">

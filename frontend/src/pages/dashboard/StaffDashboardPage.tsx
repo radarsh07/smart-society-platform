@@ -28,30 +28,27 @@ export function StaffDashboardPage() {
 
   return (
     <section className="space-y-6">
-      <TopBar title="Society Staff Workbench" subtitle="View assigned tickets, work orders, attendance logs, and work schedule." />
+      <TopBar title="Staff Dashboard" />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Metric title="Assigned Tickets" value={data.assignedComplaints} color="amber" />
-        <Metric title="Pending Work Orders" value={data.pendingTasks} color="rose" />
-        <Metric title="Completed Jobs" value={data.completedTasks} color="emerald" />
+        <Metric title="Pending Orders" value={data.pendingTasks} color="rose" />
+        <Metric title="Completed" value={data.completedTasks} color="emerald" />
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
         <div className="rounded-3xl border border-white/10 bg-slate-900/60 p-6 space-y-4">
-          <h3 className="text-lg font-bold text-white">Work Status & Shift Info</h3>
+          <h3 className="text-base font-bold text-white">Shift Status</h3>
           <div className="rounded-2xl bg-slate-950 p-4 border border-white/5 space-y-2 text-xs">
             <p><span className="text-slate-400">Attendance:</span> <span className="font-semibold text-emerald-400">{data.attendanceSummary}</span></p>
             <p><span className="text-slate-400">Schedule:</span> <span className="text-white">{data.workSchedule}</span></p>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-white/10 bg-slate-900/60 p-6 space-y-4">
-          <h3 className="text-lg font-bold text-white">Assigned Complaints & Jobs</h3>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            Update job status to <strong>IN_PROGRESS</strong> when starting work and <strong>RESOLVED</strong> upon completion.
-          </p>
-          <Link to="/complaints" className="inline-block rounded-2xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-cyan-300">
-            Open Work Order Queue →
+        <div className="rounded-3xl border border-white/10 bg-slate-900/60 p-6 flex flex-col justify-between space-y-4">
+          <h3 className="text-base font-bold text-white">Work Orders</h3>
+          <Link to="/complaints" className="inline-block self-start rounded-xl bg-cyan-400 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-300">
+            Open Work Orders
           </Link>
         </div>
       </div>

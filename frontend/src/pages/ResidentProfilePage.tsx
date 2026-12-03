@@ -27,7 +27,7 @@ export function ResidentProfilePage() {
     setCopiedToken(true);
     pushToast({
       type: 'success',
-      title: 'Token Copied! 📋',
+      title: 'Token Copied',
       description: `Gate token "${gatePassToken}" copied to clipboard.`,
     });
     setTimeout(() => setCopiedToken(false), 3000);
@@ -35,7 +35,7 @@ export function ResidentProfilePage() {
 
   return (
     <section className="space-y-6">
-      <TopBar title="Resident Digital Profile & Gate Identity" subtitle="Official society credentials, digital gate pass, and registered household details." />
+      <TopBar title="My Profile" />
 
       {loading ? <LoadingSpinner /> : null}
 
@@ -48,33 +48,32 @@ export function ResidentProfilePage() {
 
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/30">
-                  PERMANENT GATE PASS 🚗
+                  GATE PASS
                 </span>
                 <span className="text-xs font-mono font-bold text-slate-400">FLAT {resident.flatNumber}</span>
               </div>
 
               <div className="my-6 text-center space-y-2">
-                <div className="mx-auto h-20 w-20 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-4xl shadow-inner">
-                  👤
+                <div className="mx-auto h-16 w-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-xl font-black text-emerald-300 shadow-inner">
+                  {resident.fullName.charAt(0).toUpperCase()}
                 </div>
                 <h3 className="text-2xl font-black text-white">{resident.fullName}</h3>
                 <p className="text-xs text-slate-300">
-                  {resident.occupancyType || 'OWNER'} • {resident.buildingName || 'Lavender Building'}
+                  {resident.occupancyType || 'OWNER'} • {resident.buildingName || 'Building'}
                 </p>
                 <div className="pt-2">
                   <span className="inline-block px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/40">
-                    VERIFIED & ACTIVE 🟢
+                    VERIFIED
                   </span>
                 </div>
               </div>
 
               {/* Token Showcase */}
               <div className="rounded-2xl border border-white/10 bg-slate-950/90 p-4 text-center space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Gate Pass Clearance Token</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pass Token</span>
                 <div className="font-mono text-2xl font-black text-emerald-400 tracking-wider select-all">
                   {gatePassToken}
                 </div>
-                <p className="text-[10px] text-slate-400">Security Guard Barrier Auto-Clearance</p>
               </div>
 
               <div className="pt-4 flex flex-col sm:flex-row gap-2.5">
@@ -82,13 +81,13 @@ export function ResidentProfilePage() {
                   onClick={handleCopyToken}
                   className="flex-1 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
                 >
-                  <span>{copiedToken ? '✓ Copied' : '📋 Copy Token'}</span>
+                  <span>{copiedToken ? 'Copied' : 'Copy Token'}</span>
                 </button>
                 <Link
                   to="/visitors/entry"
                   className="flex-1 py-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 font-bold text-xs transition text-center flex items-center justify-center gap-2"
                 >
-                  <span>🚗 Test at Gate</span>
+                  <span>Gate Desk</span>
                 </Link>
               </div>
             </div>
@@ -97,8 +96,8 @@ export function ResidentProfilePage() {
           {/* Resident Demographic & Unit Details (Right - 7 Cols) */}
           <div className="lg:col-span-7 space-y-6">
             <article className="rounded-[2.5rem] border border-white/10 bg-slate-900/80 p-6 sm:p-7 backdrop-blur-xl space-y-6 shadow-xl">
-              <h3 className="text-lg font-bold text-white border-b border-white/10 pb-3 flex items-center gap-2">
-                <span>📋</span> Unit & Contact Specifications
+              <h3 className="text-lg font-bold text-white border-b border-white/10 pb-3">
+                Resident Details
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">

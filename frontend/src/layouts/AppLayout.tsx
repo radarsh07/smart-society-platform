@@ -105,47 +105,31 @@ function AppLayoutContent() {
         <SidebarNav />
 
         <main className="flex-1 px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 space-y-5 pb-28 lg:pb-8">
-          {/* Secured Desktop Top Bar (Hidden on Mobile) */}
-          <header className="hidden lg:flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-3xl border border-white/10 bg-slate-950/70 p-4 backdrop-blur-xl shadow-xl">
+          <header className="hidden lg:flex items-center justify-between rounded-2xl border border-white/10 bg-slate-950/70 px-5 py-3.5 backdrop-blur-xl">
             <div className="flex items-center gap-3">
-              <span className={`rounded-2xl border px-3.5 py-1.5 text-xs font-black tracking-wider ${theme.accentBorder} ${theme.accentBg} ${theme.accentText}`}>
+              <span className={`rounded-lg border px-2.5 py-1 text-[10px] font-bold tracking-wider ${theme.accentBorder} ${theme.accentBg} ${theme.accentText}`}>
                 {theme.badge}
               </span>
-              <div>
-                <h2 className="text-base font-bold text-white leading-tight">{theme.name}</h2>
-                <p className="text-[11px] text-slate-400">
-                  Logged in as: <span className="font-semibold text-slate-200">{user?.fullName || user?.username || 'Administrator'}</span>
-                </p>
-              </div>
+              <span className="text-sm font-semibold text-white">
+                {user?.fullName || user?.username || roleLabels[role]}
+              </span>
             </div>
 
-            {/* Authenticated Actions */}
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-slate-900 px-3.5 py-2">
-                <span className="text-xs text-slate-400">Department:</span>
-                <span className="text-xs font-bold text-cyan-300">
-                  {roleLabels[role]}
-                </span>
-              </div>
-
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => handleOpenSwitchModal()}
-                className="flex items-center gap-1.5 rounded-2xl border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 px-3.5 py-2 text-xs font-semibold text-cyan-300 transition shadow-sm"
-                title="Requires password to switch department"
+                className="rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 px-3.5 py-2 text-xs font-semibold text-slate-200 transition"
               >
-                <span>🔑</span>
-                <span>Switch Role</span>
+                Switch Account
               </button>
 
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex items-center gap-1.5 rounded-2xl border border-white/10 bg-white/5 hover:bg-rose-500/20 hover:border-rose-500/40 hover:text-rose-300 px-3.5 py-2 text-xs font-semibold text-slate-300 transition"
-                title="Sign out of system"
+                className="rounded-xl border border-white/10 bg-white/5 hover:bg-rose-500/15 hover:border-rose-500/40 hover:text-rose-300 px-3.5 py-2 text-xs font-semibold text-slate-300 transition"
               >
-                <span>🚪</span>
-                <span>Sign Out</span>
+                Sign Out
               </button>
             </div>
           </header>
@@ -163,13 +147,7 @@ function AppLayoutContent() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
           <div className="w-full max-w-md rounded-[2.5rem] border border-cyan-500/40 bg-slate-900 p-8 shadow-2xl space-y-6 text-slate-100">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
-              <div className="flex items-center gap-3">
-                <span className="text-2xl p-2 rounded-2xl bg-cyan-500/10 border border-cyan-500/20">🔑</span>
-                <div>
-                  <h3 className="text-base font-bold text-white">Switch Department</h3>
-                  <p className="text-xs text-slate-400">Select department and sign in</p>
-                </div>
-              </div>
+              <h3 className="text-base font-bold text-white">Switch Account</h3>
               <button
                 onClick={() => setIsSwitchModalOpen(false)}
                 className="text-slate-400 hover:text-white text-lg p-1"
@@ -178,32 +156,28 @@ function AppLayoutContent() {
               </button>
             </div>
 
-            <p className="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-3 rounded-2xl border border-white/5">
-              Enter your department credentials to switch accounts.
-            </p>
-
             {switchError && (
-              <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
+              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
                 {switchError}
               </div>
             )}
 
             <form onSubmit={handleSwitchSubmit} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-300">Target Department</label>
+                <label className="text-xs font-semibold text-slate-300">Portal</label>
                 <div className="grid grid-cols-2 gap-2">
                   {(['ADMIN', 'RESIDENT', 'GUARD', 'STAFF'] as UserRole[]).map(r => (
                     <button
                       key={r}
                       type="button"
                       onClick={() => setSwitchTargetRole(r)}
-                      className={`px-3 py-2 rounded-xl text-xs font-bold border transition text-left ${
+                      className={`px-3 py-2 rounded-xl text-xs font-semibold border transition text-left ${
                         switchTargetRole === r
-                          ? 'border-cyan-400 bg-cyan-500/20 text-cyan-300 shadow-sm'
+                          ? 'border-cyan-400 bg-cyan-500/20 text-cyan-300'
                           : 'border-white/10 bg-slate-950/50 text-slate-400 hover:bg-slate-950 hover:text-white'
                       }`}
                     >
-                      {r === 'ADMIN' ? '👑 Admin' : r === 'RESIDENT' ? '🏠 Resident' : r === 'GUARD' ? '🛡️ Guard' : '🔧 Staff'}
+                      {r === 'ADMIN' ? 'Admin' : r === 'RESIDENT' ? 'Resident' : r === 'GUARD' ? 'Security' : 'Staff'}
                     </button>
                   ))}
                 </div>

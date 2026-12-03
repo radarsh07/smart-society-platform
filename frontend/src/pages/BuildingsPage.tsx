@@ -104,54 +104,48 @@ export function BuildingsPage() {
 
   return (
     <section className="space-y-6">
-      <TopBar title="Buildings & Towers" subtitle="Manage wings, blocks, and towers linked to your society in MySQL." />
+      <TopBar title="Buildings" />
 
       {loading ? <LoadingSpinner /> : null}
 
       {/* Society Context Banner */}
       {!loading && society ? (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-cyan-500/30 bg-cyan-950/20 p-5 backdrop-blur-md">
-          <div className="flex items-center gap-4">
-            <span className="text-3xl p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/20">🏛️</span>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] uppercase font-bold tracking-widest text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-full border border-cyan-500/20">
-                  Target Society
-                </span>
-                <span className="text-xs text-slate-400">ID #{society.id}</span>
-              </div>
-              <h2 className="text-lg font-bold text-white mt-1">{society.societyName}</h2>
-              <p className="text-xs text-slate-400">
-                {society.addressLine1}, {society.city}, {society.state} {society.pincode}
-                {society.registrationNumber ? ` • Reg: ${society.registrationNumber}` : ''}
-              </p>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] uppercase font-bold tracking-widest text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-full border border-cyan-500/20">
+                Society
+              </span>
+              <span className="text-xs text-slate-400">ID #{society.id}</span>
             </div>
+            <h2 className="text-lg font-bold text-white mt-1">{society.societyName}</h2>
+            <p className="text-xs text-slate-400">
+              {society.addressLine1}, {society.city}, {society.state} {society.pincode}
+              {society.registrationNumber ? ` • Reg: ${society.registrationNumber}` : ''}
+            </p>
           </div>
           <div className="flex items-center gap-2">
             <Link
               to="/society"
               className="rounded-xl border border-white/10 bg-slate-900/80 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition"
             >
-              Edit Society ⚙️
+              Edit Society
             </Link>
           </div>
         </div>
       ) : !loading ? (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-3xl border border-amber-500/30 bg-amber-500/10 p-6 text-amber-200">
-          <div className="flex items-center gap-4">
-            <span className="text-3xl">⚠️</span>
-            <div>
-              <h3 className="font-bold text-sm text-amber-100">No Society Master Configured Yet</h3>
-              <p className="text-xs text-amber-200/80 mt-0.5">
-                Before creating buildings or towers, you must first create your Society master profile so all buildings are stored under it.
-              </p>
-            </div>
+          <div>
+            <h3 className="font-bold text-sm text-amber-100">Society Not Configured</h3>
+            <p className="text-xs text-amber-200/80 mt-0.5">
+              Create your society profile before adding buildings.
+            </p>
           </div>
           <Link
             to="/society"
             className="rounded-2xl bg-amber-400 hover:bg-amber-300 px-5 py-2.5 text-xs font-bold text-slate-950 transition whitespace-nowrap shadow-lg shadow-amber-500/20"
           >
-            Create Society Master ➡️
+            Create Society
           </Link>
         </div>
       ) : null}
@@ -160,15 +154,8 @@ export function BuildingsPage() {
       <form onSubmit={handleSubmit} className="grid gap-4 rounded-[2rem] border border-white/10 bg-white/5 p-6 md:grid-cols-3">
         <div className="md:col-span-3">
           <h3 className="text-sm font-bold uppercase tracking-wider text-slate-300">
-            ➕ Add Building / Wing / Tower
+            Add Building
           </h3>
-          <p className="text-xs text-slate-400 mt-0.5">
-            {society ? (
-              <>Saving building directly under <span className="font-semibold text-cyan-300">{society.societyName}</span>.</>
-            ) : (
-              <span className="text-amber-300">Please create a Society first before submitting this form.</span>
-            )}
-          </p>
         </div>
 
         <label className="flex flex-col gap-2 text-sm text-slate-300 md:col-span-1">
@@ -176,7 +163,7 @@ export function BuildingsPage() {
           <input
             required
             className="rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-white outline-none placeholder:text-slate-600 focus:border-cyan-400 transition"
-            placeholder="e.g. Tower A (Alpha)"
+            placeholder="e.g. Tower A"
             value={form.buildingName}
             onChange={event => {
               const newName = event.target.value;
@@ -205,13 +192,13 @@ export function BuildingsPage() {
               }}
               className="text-[10px] font-semibold text-cyan-400 bg-cyan-950/70 hover:bg-cyan-900 border border-cyan-500/30 px-2 py-0.5 rounded-full transition active:scale-95"
             >
-              🎲 Auto-Generate
+              Auto-Generate
             </button>
           </div>
           <input
             required
             className="rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-cyan-300 outline-none placeholder:text-slate-500 focus:border-cyan-400 font-mono text-sm uppercase transition"
-            placeholder="e.g. TOW-A1 or BLD-101"
+            placeholder="e.g. TOW-A1"
             value={form.buildingCode || ''}
             onChange={event => setForm(current => ({ ...current, buildingCode: event.target.value.toUpperCase() }))}
           />
@@ -237,7 +224,7 @@ export function BuildingsPage() {
             disabled={saving || !society}
             className="rounded-2xl bg-cyan-400 hover:bg-cyan-300 px-6 py-3 font-semibold text-slate-950 transition disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-cyan-500/20"
           >
-            {saving ? 'Saving Building...' : society ? `Save Building to ${society.societyName}` : 'Create Society First'}
+            {saving ? 'Saving...' : society ? 'Add Building' : 'Create Society First'}
           </button>
         </div>
       </form>
@@ -245,14 +232,12 @@ export function BuildingsPage() {
       {/* Buildings Cards Grid */}
       <div className="space-y-3">
         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 px-1">
-          Existing Buildings {items.length > 0 ? `(${items.length})` : ''}
+          Buildings {items.length > 0 ? `(${items.length})` : ''}
         </h3>
 
         {items.length === 0 && !loading ? (
           <div className="rounded-3xl border border-white/10 bg-slate-900/40 p-8 text-center text-slate-500">
-            <span className="text-4xl block mb-2 opacity-50">🏢</span>
-            <p className="font-semibold text-sm text-slate-300">No buildings registered yet</p>
-            <p className="text-xs mt-1">Use the form above to add your society's first building or wing.</p>
+            <p className="font-semibold text-sm text-slate-300">No buildings added</p>
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -270,9 +255,9 @@ export function BuildingsPage() {
                   {building.buildingName}
                 </h4>
                 <div className="mt-3 flex items-center justify-between text-xs text-slate-400 pt-3 border-t border-white/5">
-                  <span>🏢 {building.totalFloors} Floors</span>
+                  <span>{building.totalFloors} Floors</span>
                   <span className="text-cyan-400/90 font-medium truncate max-w-[180px]">
-                    🏛️ {building.societyName || society?.societyName || 'Society'}
+                    {building.societyName || society?.societyName || 'Society'}
                   </span>
                 </div>
               </article>

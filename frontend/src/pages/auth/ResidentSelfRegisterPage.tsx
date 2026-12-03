@@ -165,106 +165,84 @@ export function ResidentSelfRegisterPage() {
       
       {/* Top Header Bar */}
       <header className="max-w-4xl mx-auto w-full flex items-center justify-between pb-6 border-b border-slate-800">
-        <div className="flex items-center gap-3">
-          <span className="text-3xl">🏢</span>
-          <div>
-            <h1 className="text-lg font-bold text-white tracking-wide">Secure Smart Apartment Society</h1>
-            <p className="text-xs text-slate-400">Resident Membership Portal & Self-Registration</p>
-          </div>
+        <div>
+          <h1 className="text-lg font-bold text-white">Smart Society</h1>
+          <p className="text-xs text-slate-400">Resident Registration</p>
         </div>
         <Link
           to="/"
           className="text-xs font-semibold px-4 py-2 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition"
         >
-          ← Back to Login
+          Back to Sign In
         </Link>
       </header>
 
       {/* Main Container */}
       <main className="max-w-3xl mx-auto w-full my-8">
         {isSubmitted ? (
-          /* Confirmation Success Card */
           <div className="rounded-2xl border border-emerald-500/40 bg-slate-900/90 p-8 shadow-2xl backdrop-blur-xl text-center space-y-6">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 text-4xl border border-emerald-500/30">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 text-2xl border border-emerald-500/30">
               ✓
             </div>
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold text-white">Application Submitted Successfully!</h2>
-              <p className="text-sm text-slate-300 max-w-lg mx-auto">
-                Your resident membership registration has been securely routed to the{' '}
-                <span className="font-semibold text-emerald-400">Society Administrator</span> for verification and approval.
+              <h2 className="text-2xl font-bold text-white">Registration Submitted</h2>
+              <p className="text-sm text-slate-400">
+                Pending administrator approval.
               </p>
             </div>
 
             <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-5 max-w-md mx-auto text-left space-y-3 text-sm">
               <div className="flex justify-between border-b border-slate-800/60 pb-2">
-                <span className="text-slate-400">Applicant:</span>
+                <span className="text-slate-400">Name</span>
                 <span className="font-semibold text-slate-200">{fullName}</span>
               </div>
               <div className="flex justify-between border-b border-slate-800/60 pb-2">
-                <span className="text-slate-400">Society:</span>
+                <span className="text-slate-400">Society</span>
                 <span className="font-semibold text-slate-200">{submittedDetails.societyName}</span>
               </div>
               <div className="flex justify-between border-b border-slate-800/60 pb-2">
-                <span className="text-slate-400">Unit:</span>
+                <span className="text-slate-400">Unit</span>
                 <span className="font-semibold text-slate-200">
                   Flat {submittedDetails.flatNumber} ({submittedDetails.buildingName})
                 </span>
               </div>
               <div className="flex justify-between border-b border-slate-800/60 pb-2">
-                <span className="text-slate-400">Private Username:</span>
+                <span className="text-slate-400">Username</span>
                 <span className="font-mono font-semibold text-emerald-400">@{submittedDetails.username}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Application Status:</span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                  ⏳ PENDING ADMIN APPROVAL
+                <span className="text-slate-400">Status</span>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  PENDING APPROVAL
                 </span>
               </div>
             </div>
 
-            <div className="rounded-lg bg-emerald-950/30 border border-emerald-800/40 p-4 max-w-lg mx-auto text-xs text-emerald-300/90 leading-relaxed text-left">
-              🔒 <strong>Your Password is Private:</strong> Your chosen password is encrypted with BCrypt. The Society Admin can approve or reject your flat residency, but can <em>never</em> see or use your password. Once approved by Admin, you can log in immediately.
-            </div>
-
-            <div className="pt-4 flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="pt-2 flex justify-center">
               <button
                 onClick={() => navigate('/')}
-                className="w-full sm:w-auto px-8 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold transition shadow-lg shadow-emerald-500/20"
+                className="px-8 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold transition"
               >
-                Go to Portal Login
+                Go to Sign In
               </button>
             </div>
           </div>
         ) : (
-          /* Registration Form */
           <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 sm:p-8 shadow-2xl backdrop-blur-xl space-y-6">
-            
-            {/* Form Title & Info */}
-            <div className="border-b border-slate-800 pb-5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-300 mb-2">
-                <span>📝 RESIDENT SELF-REGISTRATION</span>
-              </div>
-              <h2 className="text-2xl font-bold text-white">Register as Resident Member</h2>
-              <p className="text-sm text-slate-400 mt-1">
-                Select your society flat and create your private credentials. Your account will be activated upon Administrator review.
-              </p>
+            <div className="border-b border-slate-800 pb-4">
+              <h2 className="text-2xl font-bold text-white">Resident Registration</h2>
             </div>
 
-            {/* Error Banner */}
             {errorMessage && (
-              <div className="rounded-xl border border-red-500/50 bg-red-950/40 p-4 text-sm text-red-300 flex items-start gap-3">
-                <span className="text-lg">⚠️</span>
-                <span className="flex-1">{errorMessage}</span>
+              <div className="rounded-xl border border-red-500/50 bg-red-950/40 p-3.5 text-sm text-red-300">
+                {errorMessage}
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-6">
-              
-              {/* SECTION 1: SOCIETY & FLAT SELECTION */}
               <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-5 space-y-4">
-                <h3 className="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-                  <span>📍 1. Apartment Location</span>
+                <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                  1. Flat Details
                 </h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -349,7 +327,7 @@ export function ResidentSelfRegisterPage() {
                           : 'border-slate-800 bg-slate-900/50 text-slate-400 hover:border-slate-700'
                       }`}
                     >
-                      <span>🔑</span> Unit Owner
+                      Unit Owner
                     </button>
                     <button
                       type="button"
@@ -360,7 +338,7 @@ export function ResidentSelfRegisterPage() {
                           : 'border-slate-800 bg-slate-900/50 text-slate-400 hover:border-slate-700'
                       }`}
                     >
-                      <span>📜</span> Tenant / Renter
+                      Tenant
                     </button>
                   </div>
                 </div>
@@ -368,18 +346,18 @@ export function ResidentSelfRegisterPage() {
 
               {/* SECTION 2: PERSONAL IDENTITY */}
               <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-5 space-y-4">
-                <h3 className="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-                  <span>👤 2. Resident Profile</span>
+                <h3 className="text-sm font-bold text-slate-200 uppercase tracking-wider">
+                  2. Personal Details
                 </h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                      Full Legal Name <span className="text-red-400">*</span>
+                      Full Name <span className="text-red-400">*</span>
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. Abhishek Kumar"
+                      placeholder="Full name"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-200 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none"
@@ -389,11 +367,11 @@ export function ResidentSelfRegisterPage() {
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                      Email Address <span className="text-red-400">*</span>
+                      Email <span className="text-red-400">*</span>
                     </label>
                     <input
                       type="email"
-                      placeholder="e.g. abhishek@gmail.com"
+                      placeholder="Email address"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-200 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none"
@@ -403,11 +381,11 @@ export function ResidentSelfRegisterPage() {
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                      Phone Number <span className="text-red-400">*</span>
+                      Phone <span className="text-red-400">*</span>
                     </label>
                     <input
                       type="tel"
-                      placeholder="e.g. 9876543210"
+                      placeholder="Phone number"
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-200 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none"
@@ -419,18 +397,15 @@ export function ResidentSelfRegisterPage() {
 
               {/* SECTION 3: PRIVATE CREDENTIALS */}
               <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/10 p-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-emerald-300 uppercase tracking-wider flex items-center gap-2">
-                    <span>🔐 3. Private Login Credentials</span>
-                  </h3>
-                  <span className="text-xs text-slate-400">Admin cannot view your password</span>
-                </div>
+                <h3 className="text-sm font-bold text-emerald-300 uppercase tracking-wider">
+                  3. Login Credentials
+                </h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {/* Private Username */}
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                      Choose Unique Username <span className="text-red-400">*</span>
+                      Username <span className="text-red-400">*</span>
                     </label>
                     <div className="relative">
                       <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 font-mono text-sm">
@@ -438,21 +413,20 @@ export function ResidentSelfRegisterPage() {
                       </span>
                       <input
                         type="text"
-                        placeholder="abhishek"
+                        placeholder="username"
                         value={username}
                         onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.-]/g, ''))}
                         className="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-sm font-mono text-slate-200 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none"
                         required
                       />
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-1">Unique login handle (e.g. abhishek, adarsh)</p>
                   </div>
 
                   {/* Private Password */}
                   <div>
                     <div className="flex justify-between items-center mb-1.5">
                       <label className="text-xs font-semibold text-slate-300">
-                        Private Password <span className="text-red-400">*</span>
+                        Password <span className="text-red-400">*</span>
                       </label>
                       <button
                         type="button"
@@ -470,7 +444,6 @@ export function ResidentSelfRegisterPage() {
                       className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-200 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none"
                       required
                     />
-                    <p className="text-[11px] text-slate-500 mt-1">Encrypted securely with BCrypt</p>
                   </div>
 
                   {/* Confirm Password */}
@@ -500,15 +473,15 @@ export function ResidentSelfRegisterPage() {
                   disabled={loading}
                   className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:via-teal-400 hover:to-cyan-400 text-slate-950 font-bold transition shadow-xl shadow-emerald-500/20 disabled:opacity-50 text-base"
                 >
-                  {loading ? 'Submitting Application...' : 'Submit Registration for Admin Approval 🚀'}
+                  {loading ? 'Submitting...' : 'Submit Registration'}
                 </button>
               </div>
 
               <div className="text-center pt-2">
                 <span className="text-xs text-slate-400">
-                  Already registered and approved?{' '}
+                  Already registered?{' '}
                   <Link to="/" className="text-emerald-400 font-semibold hover:underline">
-                    Log in here
+                    Sign In
                   </Link>
                 </span>
               </div>
@@ -516,11 +489,6 @@ export function ResidentSelfRegisterPage() {
           </div>
         )}
       </main>
-
-      {/* Footer */}
-      <footer className="max-w-4xl mx-auto w-full text-center text-xs text-slate-500 py-4 border-t border-slate-800">
-        Secure Smart Apartment & Society Management Platform • Dedicated Resident Identity & Privacy Protection
-      </footer>
     </div>
   );
 }

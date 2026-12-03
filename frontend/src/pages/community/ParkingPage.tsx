@@ -70,7 +70,7 @@ export function ParkingPage() {
   return (
     <section className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <TopBar title="Vehicle & Parking Management" subtitle="Register vehicles, allocate dedicated parking slots, and monitor occupancy status." />
+        <TopBar title="Vehicles & Parking" />
         <button
           onClick={() => setShowVehicleModal(true)}
           className="self-start rounded-2xl bg-cyan-400 px-5 py-3 font-semibold text-slate-950 hover:bg-cyan-300 transition-colors sm:self-auto"

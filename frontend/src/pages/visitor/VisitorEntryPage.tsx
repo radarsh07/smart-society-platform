@@ -66,22 +66,22 @@ export function VisitorEntryPage() {
         setBarrierOpen(true);
         pushToast({
           type: 'success',
-          title: 'Gate Pass Verified 🟢',
+          title: 'Gate Pass Verified',
           description: result.statusMessage,
         });
       } else if (result.valid && !result.allowEntry) {
         setBarrierOpen(false);
         pushToast({
           type: 'error',
-          title: 'Entry Restricted ⚠️',
+          title: 'Entry Restricted',
           description: result.statusMessage,
         });
       } else {
         setBarrierOpen(false);
         pushToast({
           type: 'error',
-          title: 'Invalid or Unauthorized Pass 🔴',
-          description: result.statusMessage || 'No matching active pass found in system.',
+          title: 'Invalid Pass',
+          description: result.statusMessage || 'No active pass found.',
         });
       }
     } catch (err: any) {
@@ -90,7 +90,7 @@ export function VisitorEntryPage() {
       pushToast({
         type: 'error',
         title: 'Scan Failed',
-        description: err?.response?.data?.message || 'Could not verify token with gate security server.',
+        description: err?.response?.data?.message || 'Could not verify token.',
       });
     } finally {
       setIsScanning(false);
@@ -116,18 +116,18 @@ export function VisitorEntryPage() {
       const residentName = res?.personName || scanResult.personName || 'Resident';
       const timeStr = new Date().toLocaleTimeString();
       setRecentActionMessage(
-        `✓ Gate ${isEntry ? 'Entry Barrier OPENED 🟢' : 'Exit Logged 🚙'} at ${timeStr} for Flat ${flatName} (${residentName}).`
+        `${isEntry ? 'Entry Barrier Opened' : 'Exit Logged'} at ${timeStr} • Flat ${flatName} (${residentName})`
       );
       pushToast({
         type: 'success',
-        title: isEntry ? 'Resident Entry Verified & Barrier Opened 🚗' : 'Resident Exit Logged 🚙',
-        description: `Clearance granted for ${residentName} (Flat ${flatName}).`,
+        title: isEntry ? 'Entry Verified' : 'Exit Logged',
+        description: `${residentName} (Flat ${flatName})`,
       });
     } catch (err: any) {
       pushToast({
         type: 'error',
         title: 'Logging Failed',
-        description: err?.response?.data?.message || err?.message || 'Failed to update resident movement.',
+        description: err?.response?.data?.message || err?.message || 'Failed to update movement.',
       });
     }
   }
@@ -142,12 +142,12 @@ export function VisitorEntryPage() {
       });
       setBarrierOpen(true);
       setRecentActionMessage(
-        `✓ Gate Barrier Opened at ${new Date().toLocaleTimeString()} for Guest ${scanResult.personName} (Visiting Flat ${scanResult.flatNumber}).`
+        `Barrier Opened at ${new Date().toLocaleTimeString()} • ${scanResult.personName} (Flat ${scanResult.flatNumber})`
       );
       pushToast({
         type: 'success',
-        title: 'Barrier Released 🟢',
-        description: `${scanResult.personName} checked in. Gate barrier opened.`,
+        title: 'Barrier Opened',
+        description: `${scanResult.personName} checked in.`,
       });
       // Re-scan to update state
       handleScan(scanResult.gatePassToken);
@@ -166,16 +166,16 @@ export function VisitorEntryPage() {
     try {
       await visitorApi.approveInvitation(scanResult.invitationId, {
         passStatus: 'REJECTED',
-        notes: 'Denied entry at main gate by security guard',
+        notes: 'Denied entry at main gate',
       });
       setBarrierOpen(false);
       setRecentActionMessage(
-        `🔴 Entry Denied at ${new Date().toLocaleTimeString()} for ${scanResult.personName}. Visitor instructed to leave.`
+        `Entry Denied at ${new Date().toLocaleTimeString()} • ${scanResult.personName}`
       );
       pushToast({
         type: 'error',
-        title: 'Entry Denied 🔴',
-        description: `Visitor ${scanResult.personName} access revoked.`,
+        title: 'Entry Denied',
+        description: `${scanResult.personName} denied access.`,
       });
       handleScan(scanResult.gatePassToken);
     } catch (err: any) {
@@ -215,9 +215,9 @@ export function VisitorEntryPage() {
       setScanToken(created.qrCodeToken || '');
       pushToast({
         type: 'success',
-        title: 'Guest Pass Token Generated! 🎫',
-        description: `Pass #${created.qrCodeToken} issued for ${guestName}. Status: ${
-          requireApproval ? 'WAITING FOR OWNER APPROVAL' : 'APPROVED'
+        title: 'Guest Pass Generated',
+        description: `Pass #${created.qrCodeToken} • ${
+          requireApproval ? 'Pending Approval' : 'Approved'
         }`,
       });
 
@@ -249,10 +249,7 @@ export function VisitorEntryPage() {
     <section className="space-y-6">
       {/* Top Bar with Live Barrier Badge */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <TopBar
-          title="Security Gate Guard & Barrier Console"
-          subtitle="Real-time verification of permanent residents, flat-owner approvals for friends & family, and unauthorized entry prevention."
-        />
+        <TopBar title="Gate Console" />
         
         {/* Live Barrier Status Indicator */}
         <div className="flex items-center gap-3 self-start md:self-auto">
@@ -276,15 +273,15 @@ export function VisitorEntryPage() {
               ></span>
             </span>
             <div className="text-left">
-              <div className="text-[10px] font-bold uppercase tracking-wider opacity-75">Gate #1 Barrier</div>
-              <div className="text-xs font-extrabold">{barrierOpen ? 'BARRIER OPEN 🟢' : 'BARRIER CLOSED 🔴'}</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider opacity-75">Gate #1</div>
+              <div className="text-xs font-extrabold">{barrierOpen ? 'OPEN' : 'CLOSED'}</div>
             </div>
           </div>
 
           <button
             onClick={() => setBarrierOpen(!barrierOpen)}
             className="text-xs px-3 py-2 rounded-xl border border-white/10 bg-slate-900/80 hover:bg-slate-800 text-slate-300 transition"
-            title="Manual Guard Override"
+            title="Manual Override"
           >
             Manual Toggle
           </button>
@@ -301,7 +298,7 @@ export function VisitorEntryPage() {
               : 'border border-white/5 bg-slate-900/60 text-slate-400 hover:text-white hover:bg-slate-800'
           }`}
         >
-          <span>🛡️</span> Live Gate Scanner & Verifier
+          Gate Scanner
         </button>
 
         <button
@@ -312,7 +309,7 @@ export function VisitorEntryPage() {
               : 'border border-white/5 bg-slate-900/60 text-slate-400 hover:text-white hover:bg-slate-800'
           }`}
         >
-          <span>🎫</span> Issue Friends & Family Pass
+          Issue Guest Pass
         </button>
 
         <button
@@ -323,7 +320,7 @@ export function VisitorEntryPage() {
               : 'border border-white/5 bg-slate-900/60 text-slate-400 hover:text-white hover:bg-slate-800'
           }`}
         >
-          <span>👥</span> Permanent Residents Roster ({residents.length})
+          Residents ({residents.length})
         </button>
       </div>
 
@@ -334,14 +331,9 @@ export function VisitorEntryPage() {
           <div className="lg:col-span-5 space-y-6">
             <div className="rounded-3xl border border-cyan-500/30 bg-slate-900/90 p-6 backdrop-blur-xl shadow-2xl space-y-5">
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/20 text-2xl border border-cyan-500/30">
-                    📡
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-white text-base">Gate Pass Scanner</h3>
-                    <p className="text-xs text-slate-400 font-mono">Terminal ID: GUARD-GATE-01</p>
-                  </div>
+                <div>
+                  <h3 className="font-bold text-white text-base">Gate Pass Scanner</h3>
+                  <p className="text-xs text-slate-400 font-mono">GUARD-GATE-01</p>
                 </div>
                 <span className="rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-bold text-emerald-400">
                   ONLINE
@@ -351,20 +343,17 @@ export function VisitorEntryPage() {
               <form onSubmit={handleScannerSubmit} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                    Scan or Enter Gate Pass Token / Flat No.
+                    Pass Token or Flat Number
                   </label>
                   <div className="relative">
                     <input
                       type="text"
                       className="w-full rounded-2xl border border-cyan-500/40 bg-slate-950 px-4 py-3 font-mono text-sm text-cyan-300 placeholder:text-slate-600 outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 shadow-inner"
-                      placeholder="e.g. GP-RES-6-101, VIS-PASS-XXXXXX, or 101"
+                      placeholder="GP-RES-6-101, VIS-..., or 101"
                       value={scanToken}
                       onChange={(e) => setScanToken(e.target.value)}
                     />
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1.5">
-                    Supports Permanent Resident Gate Tokens, Visitor Pass IDs, and Flat numbers.
-                  </p>
                 </div>
 
                 <div className="flex gap-2">
@@ -373,7 +362,7 @@ export function VisitorEntryPage() {
                     disabled={isScanning || !scanToken.trim()}
                     className="flex-1 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 py-3 text-xs font-bold text-slate-950 hover:from-cyan-300 hover:to-blue-400 transition-all shadow-lg shadow-cyan-500/20 disabled:opacity-50"
                   >
-                    {isScanning ? 'Evaluating Pass...' : '⚡ Verify Gate Token'}
+                    {isScanning ? 'Verifying...' : 'Verify Token'}
                   </button>
                   <button
                     type="button"
@@ -392,7 +381,7 @@ export function VisitorEntryPage() {
 
               {/* Quick Preset Chips for Rapid Guard Testing */}
               <div className="border-t border-white/5 pt-4 space-y-2.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Test Chips:</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Lookup</p>
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => {
@@ -401,7 +390,7 @@ export function VisitorEntryPage() {
                     }}
                     className="px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-xs font-mono transition"
                   >
-                    🔑 Resident Abhishek (GP-RES-6-101)
+                    GP-RES-6-101
                   </button>
                   <button
                     onClick={() => {
@@ -410,7 +399,7 @@ export function VisitorEntryPage() {
                     }}
                     className="px-3 py-1.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 text-xs font-mono transition"
                   >
-                    🏢 Flat 101 Lookup
+                    Flat 101
                   </button>
                   {lastCreatedToken && (
                     <button
@@ -420,7 +409,7 @@ export function VisitorEntryPage() {
                       }}
                       className="px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-mono transition"
                     >
-                      🎫 Last Guest Pass ({lastCreatedToken})
+                      {lastCreatedToken}
                     </button>
                   )}
                 </div>
@@ -429,23 +418,13 @@ export function VisitorEntryPage() {
 
             {/* Security Protocol Guidelines */}
             <div className="rounded-3xl border border-white/10 bg-slate-900/60 p-6 space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                <span>📋</span> Security Guard Gate Protocol
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                Gate Rules
               </h4>
-              <ul className="text-xs text-slate-400 space-y-2 list-disc list-inside leading-relaxed">
-                <li>
-                  <strong className="text-slate-200">Permanent Residents:</strong> Have pre-authorized gate pass
-                  tokens. Instant clearance; log entry/exit.
-                </li>
-                <li>
-                  <strong className="text-slate-200">Friends & Family:</strong> Strictly requires flat owner approval.
-                  If status is <span className="text-amber-400 font-bold">PENDING</span>, barrier remains closed until
-                  resident confirms.
-                </li>
-                <li>
-                  <strong className="text-slate-200">Suspicious Persons:</strong> Any unverified token or denied visitor
-                  must not be allowed into the premises.
-                </li>
+              <ul className="text-xs text-slate-400 space-y-1.5 list-disc list-inside leading-relaxed">
+                <li>Residents: Verify token and log entry/exit</li>
+                <li>Guests: Confirm resident approval before opening barrier</li>
+                <li>Unverified passes: Keep barrier closed</li>
               </ul>
             </div>
           </div>
@@ -453,17 +432,11 @@ export function VisitorEntryPage() {
           {/* Scanner Evaluation & Barrier Display (Right - 7 Cols) */}
           <div className="lg:col-span-7 space-y-4">
             {!scanResult ? (
-              <div className="rounded-3xl border border-white/10 bg-slate-900/60 p-12 text-center flex flex-col items-center justify-center min-h-[420px] space-y-4">
-                <div className="h-20 w-20 rounded-full bg-slate-800/80 border border-white/10 flex items-center justify-center text-4xl text-slate-500">
-                  🛡️
-                </div>
-                <div className="space-y-1">
-                  <h3 className="text-lg font-bold text-white">Scanner Idle</h3>
-                  <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                    Awaiting gate pass token. Scan a resident pass or enter a visitor token to evaluate gate barrier
-                    clearance.
-                  </p>
-                </div>
+              <div className="rounded-3xl border border-white/10 bg-slate-900/60 p-12 text-center flex flex-col items-center justify-center min-h-[380px] space-y-3">
+                <h3 className="text-lg font-bold text-white">Ready to Scan</h3>
+                <p className="text-xs text-slate-400">
+                  Enter a pass token or flat number to verify access.
+                </p>
                 <div className="pt-2">
                   <button
                     onClick={() => {
@@ -472,7 +445,7 @@ export function VisitorEntryPage() {
                     }}
                     className="px-5 py-2.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 font-semibold text-xs transition"
                   >
-                    Click to Test Resident Abhishek Scan
+                    Sample Resident Scan
                   </button>
                 </div>
               </div>
@@ -488,17 +461,14 @@ export function VisitorEntryPage() {
                       : 'border-rose-500/50 bg-rose-950/40 text-rose-300'
                   }`}
                 >
-                  <span className="text-3xl">
-                    {scanResult.allowEntry ? '🟢' : scanResult.passStatus === 'PENDING' ? '⏳' : '🔴'}
-                  </span>
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold uppercase tracking-wider">
                         {scanResult.allowEntry
                           ? 'GATE CLEARANCE GRANTED'
                           : scanResult.passStatus === 'PENDING'
-                          ? 'GATE ACCESS RESTRICTED - OWNER APPROVAL REQUIRED'
-                          : 'GATE ACCESS FORBIDDEN'}
+                          ? 'PENDING RESIDENT APPROVAL'
+                          : 'GATE ACCESS DENIED'}
                       </span>
                       <span className="text-xs font-mono font-bold">{scanResult.gatePassToken}</span>
                     </div>
@@ -511,8 +481,8 @@ export function VisitorEntryPage() {
                   {/* Card Header with Person Info */}
                   <div className="flex items-start justify-between border-b border-white/10 pb-5">
                     <div className="flex items-center gap-4">
-                      <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-500/40 flex items-center justify-center text-3xl shadow-inner">
-                        {scanResult.passType === 'RESIDENT' ? '👤' : '👥'}
+                      <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-500/40 flex items-center justify-center text-lg font-black text-cyan-300 shadow-inner">
+                        {scanResult.personName?.charAt(0)?.toUpperCase() || 'G'}
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
@@ -523,7 +493,7 @@ export function VisitorEntryPage() {
                                 : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
                             }`}
                           >
-                            {scanResult.passType === 'RESIDENT' ? 'Verified Society Resident' : 'Guest / Visitor'}
+                            {scanResult.passType === 'RESIDENT' ? 'Resident' : 'Visitor'}
                           </span>
                           {scanResult.occupancyType && (
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/5 border border-white/10 text-slate-300">
@@ -537,7 +507,7 @@ export function VisitorEntryPage() {
                     </div>
 
                     <div className="text-right">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Assigned Unit</div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Unit</div>
                       <div className="text-xl font-extrabold text-white">Flat {scanResult.flatNumber || '101'}</div>
                       <div className="text-xs text-cyan-300">{scanResult.buildingName || 'Building'}</div>
                     </div>
@@ -546,19 +516,19 @@ export function VisitorEntryPage() {
                   {/* Verification Spec Grid */}
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs font-mono">
                     <div className="rounded-xl border border-white/5 bg-slate-950 p-3">
-                      <span className="text-[10px] uppercase text-slate-500 block">Pass Category</span>
+                      <span className="text-[10px] uppercase text-slate-500 block">Category</span>
                       <span className="font-bold text-white">
-                        {scanResult.passType === 'RESIDENT' ? 'Permanent Resident' : scanResult.purpose || 'Visitor'}
+                        {scanResult.passType === 'RESIDENT' ? 'Resident' : scanResult.purpose || 'Visitor'}
                       </span>
                     </div>
 
                     <div className="rounded-xl border border-white/5 bg-slate-950 p-3">
-                      <span className="text-[10px] uppercase text-slate-500 block">Gate Pass Token</span>
+                      <span className="text-[10px] uppercase text-slate-500 block">Pass Token</span>
                       <span className="font-bold text-cyan-300">{scanResult.gatePassToken}</span>
                     </div>
 
                     <div className="rounded-xl border border-white/5 bg-slate-950 p-3">
-                      <span className="text-[10px] uppercase text-slate-500 block">Approval Status</span>
+                      <span className="text-[10px] uppercase text-slate-500 block">Status</span>
                       <span
                         className={`font-bold ${
                           scanResult.allowEntry
@@ -569,7 +539,7 @@ export function VisitorEntryPage() {
                         }`}
                       >
                         {scanResult.passType === 'RESIDENT'
-                          ? 'PERMANENT PASS'
+                          ? 'ACTIVE'
                           : scanResult.passStatus || 'UNAUTHORIZED'}
                       </span>
                     </div>
@@ -577,9 +547,8 @@ export function VisitorEntryPage() {
 
                   {/* Action Notification Box */}
                   {recentActionMessage && (
-                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/30 p-3.5 text-xs text-emerald-300 font-semibold flex items-center gap-2">
-                      <span>🔔</span>
-                      <span>{recentActionMessage}</span>
+                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/30 p-3.5 text-xs text-emerald-300 font-semibold">
+                      {recentActionMessage}
                     </div>
                   )}
 
@@ -588,21 +557,18 @@ export function VisitorEntryPage() {
                     {/* SCENARIO 1: PERMANENT RESIDENT */}
                     {scanResult.passType === 'RESIDENT' && (
                       <div className="space-y-3">
-                        <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                          Resident Gate Clearance Actions:
-                        </div>
                         <div className="grid grid-cols-2 gap-3">
                           <button
                             onClick={() => handleLogResidentMovement('ENTRY')}
                             className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3.5 text-xs font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 transition shadow-lg shadow-emerald-500/20"
                           >
-                            <span>🚗</span> Log Gate Entry & Open Barrier
+                            Log Entry & Open Barrier
                           </button>
                           <button
                             onClick={() => handleLogResidentMovement('EXIT')}
                             className="flex items-center justify-center gap-2 rounded-2xl border border-cyan-500/40 bg-cyan-500/10 py-3.5 text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 transition"
                           >
-                            <span>🚙</span> Log Gate Exit
+                            Log Exit
                           </button>
                         </div>
                       </div>
@@ -611,15 +577,12 @@ export function VisitorEntryPage() {
                     {/* SCENARIO 2: VISITOR / FRIEND & FAMILY - APPROVED */}
                     {scanResult.passType === 'VISITOR' && scanResult.allowEntry && (
                       <div className="space-y-3">
-                        <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                          Authorized Guest Actions:
-                        </div>
                         <div className="flex gap-3">
                           <button
                             onClick={handleAuthorizeVisitorEntry}
                             className="flex-1 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3.5 text-xs font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 transition shadow-lg shadow-emerald-500/20"
                           >
-                            <span>🟢</span> Confirm Check-in & Open Barrier
+                            Confirm Check-in
                           </button>
                           <button
                             onClick={handleDenyVisitor}
@@ -634,29 +597,27 @@ export function VisitorEntryPage() {
                     {/* SCENARIO 3: VISITOR / FRIEND & FAMILY - PENDING APPROVAL */}
                     {scanResult.passType === 'VISITOR' && !scanResult.allowEntry && scanResult.passStatus === 'PENDING' && (
                       <div className="space-y-4">
-                        <div className="rounded-xl border border-amber-500/40 bg-amber-950/20 p-4 space-y-2">
-                          <div className="flex items-center gap-2 text-amber-300 font-bold text-xs uppercase tracking-wide">
-                            <span>⚠️</span> Gate Barrier Locked for Security
+                        <div className="rounded-xl border border-amber-500/40 bg-amber-950/20 p-4 space-y-1">
+                          <div className="text-amber-300 font-bold text-xs uppercase tracking-wide">
+                            Pending Resident Approval
                           </div>
-                          <p className="text-xs text-amber-200/90 leading-relaxed">
-                            Resident <strong className="text-white">{scanResult.buildingName} Flat {scanResult.flatNumber}</strong>{' '}
-                            has not yet confirmed this visitor invitation. Please ask visitor to call the resident or click
-                            below to re-check if approved.
+                          <p className="text-xs text-amber-200/90">
+                            Flat {scanResult.flatNumber} ({scanResult.buildingName}) must confirm before entry.
                           </p>
                         </div>
 
                         <div className="flex flex-col sm:flex-row gap-3">
                           <button
                             onClick={() => handleScan(scanResult.gatePassToken)}
-                            className="flex-1 rounded-2xl bg-cyan-400 py-3 text-xs font-bold text-slate-950 hover:bg-cyan-300 transition flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20"
+                            className="flex-1 rounded-2xl bg-cyan-400 py-3 text-xs font-bold text-slate-950 hover:bg-cyan-300 transition shadow-lg shadow-cyan-500/20"
                           >
-                            <span>🔄</span> Check Live Approval Status
+                            Refresh Status
                           </button>
                           <button
                             onClick={handleDenyVisitor}
                             className="px-6 py-3 rounded-2xl border border-rose-500/40 bg-rose-500/10 text-xs font-bold text-rose-300 hover:bg-rose-500/20 transition"
                           >
-                            <span>🔴</span> Turn Away Visitor
+                            Deny Entry
                           </button>
                         </div>
                       </div>
@@ -664,11 +625,10 @@ export function VisitorEntryPage() {
 
                     {/* SCENARIO 4: REJECTED / INVALID */}
                     {scanResult.passType === 'VISITOR' && !scanResult.allowEntry && scanResult.passStatus === 'REJECTED' && (
-                      <div className="rounded-xl border border-rose-500/40 bg-rose-950/30 p-4 space-y-2 text-rose-300 text-xs">
-                        <div className="font-bold uppercase tracking-wider flex items-center gap-2">
-                          <span>🚫</span> Access Denied by Resident
+                      <div className="rounded-xl border border-rose-500/40 bg-rose-950/30 p-4 space-y-1 text-rose-300 text-xs">
+                        <div className="font-bold uppercase tracking-wider">
+                          Entry Denied by Resident
                         </div>
-                        <p>The flat owner explicitly rejected access for this visitor. Guard must turn away the visitor.</p>
                       </div>
                     )}
                   </div>
@@ -682,21 +642,15 @@ export function VisitorEntryPage() {
       {/* TAB 2: ISSUE FRIENDS & FAMILY PASS */}
       {activeTab === 'QUICK_PASS' && (
         <div className="max-w-2xl mx-auto rounded-3xl border border-cyan-500/30 bg-slate-900/90 p-8 backdrop-blur-xl shadow-2xl space-y-6">
-          <div className="border-b border-white/10 pb-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-bold uppercase tracking-wider mb-2">
-              🎫 New Gate Pass Token Generator
-            </div>
-            <h3 className="text-2xl font-bold text-white">Issue Pass for Friends & Family</h3>
-            <p className="text-xs text-slate-400 mt-1">
-              Generate a gate pass token for incoming guests. By default, entry requires resident flat owner approval.
-            </p>
+          <div className="border-b border-white/10 pb-4">
+            <h3 className="text-xl font-bold text-white">Issue Guest Pass</h3>
           </div>
 
           <form onSubmit={handleCreateQuickPass} className="space-y-5">
             {/* Flat / Resident Selection */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                Target Flat & Resident Owner <span className="text-red-400">*</span>
+                Resident / Flat <span className="text-red-400">*</span>
               </label>
               <select
                 value={selectedResidentId}
@@ -716,11 +670,11 @@ export function VisitorEntryPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                  Visitor Full Name <span className="text-red-400">*</span>
+                  Visitor Name <span className="text-red-400">*</span>
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Vikram Verma"
+                  placeholder="Full name"
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
                   className="w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-200 outline-none focus:border-cyan-400"
@@ -730,11 +684,11 @@ export function VisitorEntryPage() {
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                  Visitor Contact Phone <span className="text-red-400">*</span>
+                  Phone Number <span className="text-red-400">*</span>
                 </label>
                 <input
                   type="tel"
-                  placeholder="e.g. 9811223344"
+                  placeholder="Phone number"
                   value={guestPhone}
                   onChange={(e) => setGuestPhone(e.target.value)}
                   className="w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-200 outline-none focus:border-cyan-400"
@@ -747,7 +701,7 @@ export function VisitorEntryPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                  Category / Relationship
+                  Category
                 </label>
                 <select
                   value={guestCompany}
@@ -764,11 +718,11 @@ export function VisitorEntryPage() {
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                  Purpose of Visit
+                  Purpose
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Family gathering, Lunch"
+                  placeholder="Visit purpose"
                   value={guestPurpose}
                   onChange={(e) => setGuestPurpose(e.target.value)}
                   className="w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-200 outline-none focus:border-cyan-400"
@@ -777,18 +731,16 @@ export function VisitorEntryPage() {
             </div>
 
             {/* Strict Approval Checkbox */}
-            <div className="rounded-2xl border border-amber-500/30 bg-amber-950/20 p-4 flex items-start gap-3">
+            <div className="rounded-2xl border border-amber-500/30 bg-amber-950/20 p-4 flex items-center gap-3">
               <input
                 type="checkbox"
                 id="requireApproval"
                 checked={requireApproval}
                 onChange={(e) => setRequireApproval(e.target.checked)}
-                className="mt-1 h-4 w-4 rounded border-slate-700 text-amber-500 focus:ring-amber-400"
+                className="h-4 w-4 rounded border-slate-700 text-amber-500 focus:ring-amber-400"
               />
-              <label htmlFor="requireApproval" className="text-xs text-slate-300 leading-relaxed cursor-pointer">
-                <strong className="text-white block mb-0.5">Require Flat Owner Approval (Strict Security)</strong>
-                Keep token in <span className="text-amber-400 font-bold">PENDING</span> status until the resident
-                approves on their resident dashboard. Barrier will NOT open until resident confirms.
+              <label htmlFor="requireApproval" className="text-xs font-semibold text-white cursor-pointer">
+                Require resident approval before entry
               </label>
             </div>
 
@@ -797,7 +749,7 @@ export function VisitorEntryPage() {
               disabled={creatingPass}
               className="w-full rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 py-3.5 text-xs font-bold text-slate-950 hover:from-cyan-300 hover:to-blue-400 transition shadow-lg shadow-cyan-500/25 disabled:opacity-50"
             >
-              {creatingPass ? 'Generating Token...' : '🎫 Generate Gate Pass Token'}
+              {creatingPass ? 'Generating...' : 'Generate Pass Token'}
             </button>
           </form>
 
@@ -806,13 +758,10 @@ export function VisitorEntryPage() {
             <div className="rounded-2xl border border-emerald-500/40 bg-emerald-950/30 p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
-                  ✓ Token Generated Successfully
+                  Pass Generated
                 </span>
                 <span className="font-mono text-base font-extrabold text-cyan-300">{lastCreatedToken}</span>
               </div>
-              <p className="text-xs text-slate-300">
-                Gate token has been registered in the system. The resident has received this pass request.
-              </p>
               <button
                 onClick={() => {
                   setScanToken(lastCreatedToken);
@@ -821,7 +770,7 @@ export function VisitorEntryPage() {
                 }}
                 className="w-full py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-bold transition"
               >
-                Inspect Pass in Gate Scanner →
+                Open in Scanner →
               </button>
             </div>
           )}
@@ -833,26 +782,23 @@ export function VisitorEntryPage() {
         <div className="space-y-4">
           {/* Search Bar */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="relative w-full sm:w-80">
-              <input
-                type="text"
-                placeholder="Search by Flat, Name, or Token..."
-                value={residentSearch}
-                onChange={(e) => setResidentSearch(e.target.value)}
-                className="w-full rounded-2xl border border-white/10 bg-slate-900 px-4 py-2.5 pl-10 text-xs text-slate-200 outline-none focus:border-cyan-400"
-              />
-              <span className="absolute left-3.5 top-3 text-slate-500 text-xs">🔍</span>
-            </div>
+            <input
+              type="text"
+              placeholder="Search flat, name, or token..."
+              value={residentSearch}
+              onChange={(e) => setResidentSearch(e.target.value)}
+              className="w-full sm:w-80 rounded-2xl border border-white/10 bg-slate-900 px-4 py-2.5 text-xs text-slate-200 outline-none focus:border-cyan-400"
+            />
             <div className="text-xs text-slate-400 font-mono">
-              Total Permanent Residents: <strong className="text-white">{residents.length}</strong>
+              Total Residents: <strong className="text-white">{residents.length}</strong>
             </div>
           </div>
 
           {loadingResidents ? (
-            <div className="p-12 text-center text-slate-500">Loading resident directory...</div>
+            <div className="p-12 text-center text-slate-500">Loading...</div>
           ) : filteredResidents.length === 0 ? (
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-12 text-center text-slate-400">
-              No matching residents found.
+              No residents found.
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -865,8 +811,8 @@ export function VisitorEntryPage() {
                   >
                     <div className="flex items-start justify-between border-b border-white/10 pb-3">
                       <div className="flex items-center gap-3">
-                        <div className="h-11 w-11 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-xl">
-                          👤
+                        <div className="h-10 w-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-sm font-bold text-cyan-300">
+                          {resident.fullName.charAt(0).toUpperCase()}
                         </div>
                         <div>
                           <h4 className="font-bold text-white text-sm">{resident.fullName}</h4>
@@ -880,17 +826,17 @@ export function VisitorEntryPage() {
 
                     <div className="space-y-1.5 text-xs font-mono">
                       <div className="flex justify-between text-slate-300">
-                        <span className="text-slate-500">Flat & Building:</span>
+                        <span className="text-slate-500">Unit:</span>
                         <span className="text-white font-bold">
-                          Flat {resident.flatNumber || '101'} ({resident.buildingName || 'Lavender'})
+                          Flat {resident.flatNumber || '101'} ({resident.buildingName || 'Building'})
                         </span>
                       </div>
                       <div className="flex justify-between text-slate-300">
-                        <span className="text-slate-500">Contact Phone:</span>
+                        <span className="text-slate-500">Phone:</span>
                         <span className="text-slate-200">{resident.phoneNumber}</span>
                       </div>
                       <div className="flex justify-between text-slate-300">
-                        <span className="text-slate-500">Auto Gate Token:</span>
+                        <span className="text-slate-500">Token:</span>
                         <span className="text-cyan-300 font-bold">{token}</span>
                       </div>
                     </div>
@@ -903,7 +849,7 @@ export function VisitorEntryPage() {
                       }}
                       className="w-full rounded-xl bg-cyan-400 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-300 transition shadow-md shadow-cyan-500/20"
                     >
-                      ⚡ Verify at Gate
+                      Verify at Gate
                     </button>
                   </div>
                 );

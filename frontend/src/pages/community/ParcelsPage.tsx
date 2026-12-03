@@ -63,12 +63,12 @@ export function ParcelsPage() {
   return (
     <section className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <TopBar title="Smart Parcel & Courier Management" subtitle="Log incoming courier deliveries at main gate, notify residents, and track collection OTPs." />
+        <TopBar title="Parcels" />
         <button
           onClick={() => setShowModal(true)}
           className="self-start rounded-2xl bg-cyan-400 px-5 py-3 font-semibold text-slate-950 hover:bg-cyan-300 transition-colors sm:self-auto"
         >
-          + Register Incoming Parcel
+          + Log Parcel
         </button>
       </div>
 
@@ -76,8 +76,7 @@ export function ParcelsPage() {
         <LoadingSpinner />
       ) : parcels.length === 0 ? (
         <div className="rounded-[2rem] border border-white/10 bg-white/5 p-12 text-center text-slate-400">
-          <p className="text-lg font-medium">No parcels logged at security desk</p>
-          <p className="mt-1 text-sm text-slate-500">Security guards can log incoming Amazon, Flipkart, or BlueDart deliveries.</p>
+          <p className="text-lg font-medium">No parcels logged</p>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

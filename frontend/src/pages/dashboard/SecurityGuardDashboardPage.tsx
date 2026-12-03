@@ -28,7 +28,7 @@ export function SecurityGuardDashboardPage() {
 
   return (
     <section className="space-y-6">
-      <TopBar title="Main Gate Security Dashboard" subtitle="Visitor verification, gate entry/exit logging, trusted visitor lookup, and parcel reception desk." />
+      <TopBar title="Gate Security" />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Metric title="Waiting Approval" value={data.visitorsWaitingApproval} color="amber" />
@@ -39,26 +39,26 @@ export function SecurityGuardDashboardPage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <div className="rounded-3xl border border-white/10 bg-slate-900/60 p-6 space-y-4">
-          <h3 className="text-lg font-bold text-white">Gate Quick Actions</h3>
+          <h3 className="text-base font-bold text-white">Quick Actions</h3>
           <div className="flex flex-col gap-3">
-            <Link to="/visitors/entry" className="rounded-2xl bg-cyan-400 p-4 font-semibold text-slate-950 text-center hover:bg-cyan-300 transition-colors">
-              + New Visitor Gate Check-in
+            <Link to="/visitors/entry" className="rounded-xl bg-cyan-400 p-3.5 text-sm font-semibold text-slate-950 text-center hover:bg-cyan-300 transition-colors">
+              Gate Check-In
             </Link>
-            <Link to="/visitors/logs" className="rounded-2xl border border-white/10 bg-slate-950 p-4 text-slate-200 text-center hover:bg-white/5 transition-colors">
-              🔍 Search Trusted Visitor / Pass QR
+            <Link to="/visitors/logs" className="rounded-xl border border-white/10 bg-slate-950 p-3.5 text-sm text-slate-200 text-center hover:bg-white/5 transition-colors">
+              Visitor Logs &amp; Pass Lookup
             </Link>
-            <Link to="/parcels" className="rounded-2xl border border-white/10 bg-slate-950 p-4 text-slate-200 text-center hover:bg-white/5 transition-colors">
-              📦 Log Incoming Courier / Parcel
+            <Link to="/parcels" className="rounded-xl border border-white/10 bg-slate-950 p-3.5 text-sm text-slate-200 text-center hover:bg-white/5 transition-colors">
+              Parcel Reception
             </Link>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-white/10 bg-slate-900/60 p-6 space-y-4">
-          <h3 className="text-lg font-bold text-white">Security Verification Rules</h3>
+        <div className="rounded-3xl border border-white/10 bg-slate-900/60 p-6 space-y-3">
+          <h3 className="text-base font-bold text-white">Entry Guidelines</h3>
           <ul className="space-y-2 text-xs text-slate-300 list-disc list-inside leading-relaxed">
-            <li><strong>Trusted Visitors:</strong> Verify phone number & photo. No OTP or resident approval needed.</li>
-            <li><strong>Registered Service Providers:</strong> Check allowed time slot (e.g. Cook 07:00-10:00).</li>
-            <li><strong>First-time Visitors:</strong> Trigger resident mobile app push approval before opening gate barrier.</li>
+            <li><strong>Trusted Visitors:</strong> Verify phone number and allow entry.</li>
+            <li><strong>Service Providers:</strong> Verify assigned shift window.</li>
+            <li><strong>Walk-in Visitors:</strong> Obtain resident approval before entry.</li>
           </ul>
         </div>
       </div>

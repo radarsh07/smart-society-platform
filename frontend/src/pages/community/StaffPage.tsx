@@ -55,12 +55,12 @@ export function StaffPage() {
   return (
     <section className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <TopBar title="Society Staff Management" subtitle="Manage electricians, plumbers, cleaners, gardeners, and track work availability." />
+        <TopBar title="Staff" />
         <button
           onClick={() => setShowModal(true)}
           className="self-start rounded-2xl bg-cyan-400 px-5 py-3 font-semibold text-slate-950 hover:bg-cyan-300 transition-colors sm:self-auto"
         >
-          + Add Staff Member
+          + Add Staff
         </button>
       </div>
 
@@ -68,8 +68,7 @@ export function StaffPage() {
         <LoadingSpinner />
       ) : staffList.length === 0 ? (
         <div className="rounded-[2rem] border border-white/10 bg-white/5 p-12 text-center text-slate-400">
-          <p className="text-lg font-medium">No staff members registered</p>
-          <p className="mt-1 text-sm text-slate-500">Click Add Staff Member to register plumbers, electricians, or cleaners.</p>
+          <p className="text-lg font-medium">No staff registered</p>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

@@ -126,7 +126,7 @@ export function ComplaintsPage() {
           assignedStaffName: staffObj ? `${staffObj.fullName} (${staffObj.specialization || 'Staff'})` : 'Assigned Technician',
           status: 'IN_PROGRESS'
         } : c));
-        pushToast({ type: 'success', title: 'Staff Technician Assigned 👷', description: 'Technician updated and status set to IN_PROGRESS.' });
+        pushToast({ type: 'success', title: 'Technician Assigned', description: 'Status updated to In Progress.' });
       }
       setAssigningId(null);
     } catch {
@@ -159,15 +159,14 @@ export function ComplaintsPage() {
     <section className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <TopBar
-          title={role === 'RESIDENT' ? 'My Complaints & Issues' : 'Complaint Management Queue'}
-          subtitle="Issue tracking, priority classification, society staff assignment, and lifecycle resolution status."
+          title={role === 'RESIDENT' ? 'My Complaints' : 'Complaints'}
         />
         {(role === 'RESIDENT' || role === 'ADMIN') && (
           <button
             onClick={() => setShowModal(true)}
             className="self-start rounded-2xl bg-cyan-400 px-5 py-3 font-semibold text-slate-950 hover:bg-cyan-300 transition-all shadow-lg hover:shadow-cyan-500/20 sm:self-auto text-xs"
           >
-            + Raise Complaint Ticket
+            + Raise Complaint
           </button>
         )}
       </div>
@@ -254,7 +253,7 @@ export function ComplaintsPage() {
                         onClick={() => { setAssigningId(item.id); setSelectedStaffId(item.assignedStaffId || 0); }}
                         className="w-full rounded-xl border border-purple-500/30 bg-purple-500/10 py-1.5 text-xs font-bold text-purple-300 hover:bg-purple-500/20"
                       >
-                        {item.assignedStaffName ? '🔄 Reassign / Change Technician' : '👷 Assign Society Staff Technician'}
+                        {item.assignedStaffName ? 'Reassign Technician' : 'Assign Technician'}
                       </button>
                     )}
                   </div>
@@ -291,8 +290,8 @@ export function ComplaintsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md">
           <div className="w-full max-w-lg rounded-[2rem] border border-cyan-500/30 bg-slate-900 p-6 space-y-6 shadow-2xl">
             <div className="flex justify-between items-center">
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <span>📝</span> Raise Complaint Ticket
+              <h2 className="text-xl font-bold text-white">
+                Raise Complaint
               </h2>
               <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-white text-lg font-bold">✕</button>
             </div>
@@ -305,19 +304,19 @@ export function ComplaintsPage() {
                   className="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white outline-none focus:border-cyan-400 text-sm"
                   value={form.subject}
                   onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                  placeholder="e.g. Water Leakage in Flat A-302 Sink"
+                  placeholder="Subject"
                 />
               </div>
 
               <div>
-                <label className="block text-xs uppercase tracking-wider text-slate-400 mb-1">Detailed Description</label>
+                <label className="block text-xs uppercase tracking-wider text-slate-400 mb-1">Description</label>
                 <textarea
                   required
                   rows={3}
                   className="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white outline-none focus:border-cyan-400 text-sm"
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder="Describe the complaint issue in detail..."
+                  placeholder="Describe the issue"
                 />
               </div>
 
@@ -325,18 +324,18 @@ export function ComplaintsPage() {
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-xs uppercase tracking-wider text-slate-400">Priority</label>
-                    <span className="text-[10px] font-medium text-cyan-400">🤖 Auto-Analyzed</span>
+                    <span className="text-[10px] font-medium text-cyan-400">Auto</span>
                   </div>
                   <select
                     className="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white outline-none focus:border-cyan-400 text-sm"
                     value={form.priority}
                     onChange={(e) => setForm({ ...form, priority: e.target.value as ComplaintPriority })}
                   >
-                    <option value="MEDIUM">Auto (Recommended)</option>
-                    <option value="LOW">LOW (Cosmetic / Minor)</option>
-                    <option value="MEDIUM">MEDIUM (General)</option>
-                    <option value="HIGH">HIGH (Water / Power / Lift)</option>
-                    <option value="URGENT">URGENT (Fire / Hazard / Safety)</option>
+                    <option value="MEDIUM">Auto</option>
+                    <option value="LOW">LOW</option>
+                    <option value="MEDIUM">MEDIUM</option>
+                    <option value="HIGH">HIGH</option>
+                    <option value="URGENT">URGENT</option>
                   </select>
                 </div>
 

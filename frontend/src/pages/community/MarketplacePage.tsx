@@ -55,12 +55,12 @@ export function MarketplacePage() {
   return (
     <section className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <TopBar title="Community Marketplace" subtitle="Buy and sell pre-owned household goods, electronics, and furniture securely within your society." />
+        <TopBar title="Marketplace" />
         <button
           onClick={() => setShowModal(true)}
           className="self-start rounded-2xl bg-cyan-400 px-5 py-3 font-semibold text-slate-950 hover:bg-cyan-300 transition-colors sm:self-auto"
         >
-          + Post Item for Sale
+          + Post Listing
         </button>
       </div>
 
@@ -68,8 +68,7 @@ export function MarketplacePage() {
         <LoadingSpinner />
       ) : items.length === 0 ? (
         <div className="rounded-[2rem] border border-white/10 bg-white/5 p-12 text-center text-slate-400">
-          <p className="text-lg font-medium">No marketplace items listed yet</p>
-          <p className="mt-1 text-sm text-slate-500">Post an item for sale to share with society neighbors.</p>
+          <p className="text-lg font-medium">No items listed</p>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

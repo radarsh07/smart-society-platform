@@ -6,12 +6,12 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { useToast } from '@/hooks/useToast';
 
 const POPULAR_SERVICES = [
-  { type: 'Electrician', icon: '⚡', desc: 'Wiring, switch repairs, appliance fitting & light installations.' },
-  { type: 'Plumber', icon: '🔧', desc: 'Pipe leakages, tap repairs, bathroom fitting & drainage cleaning.' },
-  { type: 'Deep Cleaning', icon: '🧹', desc: 'Full flat deep sanitization, sofa & carpet shampoo cleaning.' },
-  { type: 'AC Service & Repair', icon: '❄️', desc: 'Air conditioner gas refill, filter cleaning & cooling maintenance.' },
-  { type: 'Car Wash', icon: '🚗', desc: 'Doorstep exterior eco-wash & interior vacuuming.' },
-  { type: 'Laundry & Dry Clean', icon: '👕', desc: 'Clothes wash, steam iron, and dry cleaning door pickup.' },
+  { type: 'Electrician', code: 'EL', desc: 'Wiring, switches & appliance repairs' },
+  { type: 'Plumber', code: 'PL', desc: 'Pipe leaks, taps & drainage' },
+  { type: 'Deep Cleaning', code: 'DC', desc: 'Flat, sofa & carpet cleaning' },
+  { type: 'AC Service & Repair', code: 'AC', desc: 'Gas refill & AC maintenance' },
+  { type: 'Car Wash', code: 'CW', desc: 'Exterior wash & interior vacuum' },
+  { type: 'Laundry & Dry Clean', code: 'LD', desc: 'Wash, iron & dry cleaning' },
 ];
 
 export function ServicesPage() {
@@ -62,12 +62,12 @@ export function ServicesPage() {
   return (
     <section className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <TopBar title="Household Service Booking" subtitle="Book verified society electricians, plumbers, cleaning experts, and technicians at your doorstep." />
+        <TopBar title="Services" />
         <button
           onClick={() => setShowModal(true)}
           className="self-start rounded-2xl bg-cyan-400 px-5 py-3 font-semibold text-slate-950 hover:bg-cyan-300 transition-colors sm:self-auto"
         >
-          + Book Household Service
+          + Book Service
         </button>
       </div>
 
@@ -83,7 +83,7 @@ export function ServicesPage() {
             className="rounded-3xl border border-white/10 bg-slate-900/60 p-6 backdrop-blur-md hover:border-cyan-400/50 cursor-pointer transition-all space-y-3"
           >
             <div className="flex items-center gap-3">
-              <span className="text-3xl">{s.icon}</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-xs font-bold text-cyan-300">{s.code}</span>
               <h3 className="text-lg font-bold text-white">{s.type}</h3>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">{s.desc}</p>

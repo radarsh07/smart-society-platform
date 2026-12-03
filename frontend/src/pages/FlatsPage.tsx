@@ -239,35 +239,27 @@ export function FlatsPage() {
 
   return (
     <section className="space-y-6">
-      <TopBar
-        title="Flat & Unit Management"
-        subtitle="Manage apartments, penthouses, and units linked to specific buildings of your society."
-      />
+      <TopBar title="Flats" />
 
       {loading ? <LoadingSpinner /> : null}
 
       {/* Society & Building Context Banner */}
       {!loading && society && (
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-3xl border border-cyan-500/30 bg-gradient-to-r from-cyan-950/40 via-slate-900/60 to-slate-950/80 p-6 backdrop-blur-md">
-          <div className="flex items-start sm:items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-cyan-400/30 bg-cyan-500/10 text-2xl shadow-lg shadow-cyan-500/10">
-              🏛️
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400 bg-cyan-500/15 px-2.5 py-0.5 rounded-full border border-cyan-500/30">
+                Society
+              </span>
+              <span className="text-xs text-slate-400">ID #{society.id}</span>
+              {society.registrationNumber && (
+                <span className="text-xs text-slate-400 font-mono">Reg: {society.registrationNumber}</span>
+              )}
             </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400 bg-cyan-500/15 px-2.5 py-0.5 rounded-full border border-cyan-500/30">
-                  Target Society
-                </span>
-                <span className="text-xs text-slate-400">Society ID #{society.id}</span>
-                {society.registrationNumber && (
-                  <span className="text-xs text-slate-400 font-mono">Reg: {society.registrationNumber}</span>
-                )}
-              </div>
-              <h2 className="text-xl font-bold text-white mt-1">{society.societyName}</h2>
-              <p className="text-xs text-slate-400">
-                {society.addressLine1}, {society.city}, {society.state} {society.pincode}
-              </p>
-            </div>
+            <h2 className="text-xl font-bold text-white mt-1">{society.societyName}</h2>
+            <p className="text-xs text-slate-400">
+              {society.addressLine1}, {society.city}, {society.state} {society.pincode}
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -275,7 +267,7 @@ export function FlatsPage() {
               to="/buildings"
               className="inline-flex items-center gap-2 rounded-2xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-2 text-xs font-semibold text-cyan-300 transition-all hover:bg-cyan-500/20"
             >
-              🏢 Manage Buildings ({buildings.length})
+              Buildings ({buildings.length})
             </Link>
             {isAdmin && (
               <button
@@ -283,7 +275,7 @@ export function FlatsPage() {
                 onClick={() => setShowAddForm(prev => !prev)}
                 className="inline-flex items-center gap-2 rounded-2xl bg-cyan-400 px-4 py-2 text-xs font-semibold text-slate-950 transition-all hover:bg-cyan-300 shadow-md shadow-cyan-500/20"
               >
-                {showAddForm ? '✕ Close Flat Form' : '➕ Add Flat Entry'}
+                {showAddForm ? 'Close Form' : '+ Add Flat'}
               </button>
             )}
           </div>
@@ -293,16 +285,15 @@ export function FlatsPage() {
       {/* Warning if no buildings are present */}
       {!loading && society && buildings.length === 0 && (
         <div className="rounded-3xl border border-amber-500/30 bg-amber-950/20 p-6 text-center">
-          <div className="text-3xl mb-2">🏢⚠️</div>
-          <h3 className="text-lg font-bold text-white">No Buildings Found in {society.societyName}</h3>
+          <h3 className="text-lg font-bold text-white">No Buildings Found</h3>
           <p className="text-sm text-slate-400 max-w-lg mx-auto mt-1 mb-4">
-            Before adding flats, you need to create at least one building or wing (e.g. Tower A, Block B) for this society in MySQL.
+            Create a building before adding flats.
           </p>
           <Link
             to="/buildings"
             className="inline-flex items-center gap-2 rounded-2xl bg-amber-400 px-5 py-2.5 text-xs font-bold text-slate-950 transition-all hover:bg-amber-300"
           >
-            🏢 Create First Building Now
+            Add Building
           </Link>
         </div>
       )}
@@ -311,24 +302,13 @@ export function FlatsPage() {
       {!loading && isAdmin && buildings.length > 0 && showAddForm && (
         <div className="rounded-[2rem] border border-cyan-500/20 bg-slate-900/70 p-6 shadow-2xl backdrop-blur-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-5 border-b border-white/10 gap-3">
-            <div>
-              <div className="inline-flex items-center gap-2 text-xs uppercase font-bold tracking-wider text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">
-                🏢 Add Flat to Building
-              </div>
-              <h3 className="text-lg font-bold text-white mt-1">Register New Flat Entry</h3>
-              <p className="text-xs text-slate-400">
-                Choose the exact building of {society?.societyName || 'the society'} to record the unit permanently in MySQL.
-              </p>
-            </div>
+            <h3 className="text-lg font-bold text-white">Add Flat</h3>
 
             {activeFormBuilding && (
-              <div className="flex items-center gap-3 bg-cyan-950/30 border border-cyan-500/20 px-4 py-2 rounded-2xl">
-                <span className="text-2xl">🏢</span>
-                <div className="text-left">
-                  <div className="text-[10px] text-cyan-400 uppercase tracking-widest font-bold">Selected Building</div>
-                  <div className="text-sm font-bold text-white">{activeFormBuilding.buildingName} ({activeFormBuilding.buildingCode})</div>
-                  <div className="text-[11px] text-slate-400">Total Floors: {activeFormBuilding.totalFloors}</div>
-                </div>
+              <div className="bg-cyan-950/30 border border-cyan-500/20 px-4 py-2 rounded-2xl text-left">
+                <div className="text-[10px] text-cyan-400 uppercase tracking-widest font-bold">Building</div>
+                <div className="text-sm font-bold text-white">{activeFormBuilding.buildingName} ({activeFormBuilding.buildingCode})</div>
+                <div className="text-[11px] text-slate-400">{activeFormBuilding.totalFloors} Floors</div>
               </div>
             )}
           </div>
@@ -349,16 +329,13 @@ export function FlatsPage() {
                 }}
                 required
               >
-                <option value={0} disabled>-- Select Building of Society --</option>
+                <option value={0} disabled>Select Building</option>
                 {buildings.map(b => (
                   <option key={b.id} value={b.id}>
-                    🏢 {b.buildingName} ({b.buildingCode}) • {b.totalFloors} Floors
+                    {b.buildingName} ({b.buildingCode}) • {b.totalFloors} Floors
                   </option>
                 ))}
               </select>
-              <p className="text-[11px] text-slate-400">
-                This flat will strictly belong to the chosen building.
-              </p>
             </div>
 
             {/* 2. Flat Number */}
@@ -451,36 +428,28 @@ export function FlatsPage() {
                 onChange={e => setForm(curr => ({ ...curr, status: e.target.value }))}
                 required
               >
-                <option value="VACANT">🟢 VACANT (Ready for resident)</option>
-                <option value="OCCUPIED">🔵 OCCUPIED (Has resident)</option>
-                <option value="RESERVED">🟠 RESERVED (Blocked / Under lease)</option>
+                <option value="VACANT">VACANT</option>
+                <option value="OCCUPIED">OCCUPIED</option>
+                <option value="RESERVED">RESERVED</option>
               </select>
-              <p className="text-[11px] text-slate-400">
-                Initial operational status of the flat.
-              </p>
             </div>
 
             {/* Submit & Reset Buttons */}
-            <div className="md:col-span-3 flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-white/10">
-              <div className="text-xs text-slate-400 flex items-center gap-2">
-                <span className="text-cyan-400">ℹ️</span>
-                <span>Saving will store this flat in MySQL table <code>flats</code> under building #{form.buildingId}.</span>
-              </div>
-
+            <div className="md:col-span-3 flex flex-wrap items-center justify-end gap-4 pt-3 border-t border-white/10">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setForm({ ...emptyFlatForm, buildingId: form.buildingId })}
                   className="rounded-2xl border border-white/10 bg-slate-800/80 px-5 py-3 text-xs font-bold text-slate-300 hover:bg-slate-700/80 transition-all"
                 >
-                  ↺ Reset
+                  Reset
                 </button>
                 <button
                   type="submit"
                   disabled={saving || !form.buildingId}
                   className="rounded-2xl bg-cyan-400 px-6 py-3 text-xs font-bold text-slate-950 hover:bg-cyan-300 disabled:opacity-50 transition-all shadow-lg shadow-cyan-400/20"
                 >
-                  {saving ? 'Saving Flat...' : '💾 Save Flat to Building'}
+                  {saving ? 'Saving...' : 'Save Flat'}
                 </button>
               </div>
             </div>
@@ -493,7 +462,7 @@ export function FlatsPage() {
         {/* Building Selector Tabs */}
         <div>
           <label className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 block">
-            Filter by Building of Society:
+            Building
           </label>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -508,7 +477,7 @@ export function FlatsPage() {
                   : 'border border-white/10 bg-slate-950/60 text-slate-400 hover:text-white'
               }`}
             >
-              🏢 All Buildings ({totalElements})
+              All ({totalElements})
             </button>
 
             {buildings.map(b => (
@@ -525,7 +494,7 @@ export function FlatsPage() {
                     : 'border border-white/10 bg-slate-950/60 text-slate-400 hover:text-white'
                 }`}
               >
-                🏢 {b.buildingName} ({b.buildingCode})
+                {b.buildingName} ({b.buildingCode})
               </button>
             ))}
           </div>
@@ -566,10 +535,10 @@ export function FlatsPage() {
               setPage(0);
             }}
           >
-            <option value="">All Occupancy Statuses</option>
-            <option value="VACANT">🟢 VACANT</option>
-            <option value="OCCUPIED">🔵 OCCUPIED</option>
-            <option value="RESERVED">🟠 RESERVED</option>
+            <option value="">All Statuses</option>
+            <option value="VACANT">VACANT</option>
+            <option value="OCCUPIED">OCCUPIED</option>
+            <option value="RESERVED">RESERVED</option>
           </select>
 
           <button
@@ -581,7 +550,7 @@ export function FlatsPage() {
             }}
             className="rounded-2xl border border-white/10 bg-slate-800/60 px-4 py-3 text-xs font-semibold text-slate-300 hover:bg-slate-700/60 transition-all"
           >
-            Clear All Filters
+            Reset Filters
           </button>
         </div>
       </div>
@@ -591,13 +560,7 @@ export function FlatsPage() {
       {/* Empty State */}
       {!loadingFlats && items.length === 0 && (
         <div className="rounded-3xl border border-white/10 bg-slate-900/40 p-12 text-center">
-          <div className="text-4xl mb-3">🚪</div>
-          <h3 className="text-lg font-bold text-white">No Flats Found</h3>
-          <p className="text-xs text-slate-400 max-w-md mx-auto mt-1 mb-4">
-            {selectedBuildingId !== 'ALL'
-              ? `No flats currently exist in ${buildings.find(b => b.id === selectedBuildingId)?.buildingName || 'this building'}.`
-              : 'No flats matched your current filter criteria.'}
-          </p>
+          <h3 className="text-lg font-bold text-white mb-3">No Flats Found</h3>
           {isAdmin && buildings.length > 0 && (
             <button
               type="button"
@@ -610,7 +573,7 @@ export function FlatsPage() {
               }}
               className="inline-flex items-center gap-2 rounded-2xl bg-cyan-400 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-300 transition-all"
             >
-              ➕ Add First Flat to Building
+              + Add Flat
             </button>
           )}
         </div>
@@ -633,9 +596,9 @@ export function FlatsPage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-bold text-cyan-300">
-                    🏢 {flat.buildingName}
+                    {flat.buildingName}
                   </span>
-                  <span className="text-[10px] text-slate-500 font-mono">ID #{flat.id}</span>
+                  <span className="text-[10px] text-slate-500 font-mono">#{flat.id}</span>
                 </div>
 
                 <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${statusColors}`}>
@@ -670,15 +633,14 @@ export function FlatsPage() {
               </div>
 
               {isAdmin && (
-                <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
-                  <span className="text-[10px] text-slate-500">Stored in MySQL `flats`</span>
+                <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-end">
                   <button
                     type="button"
                     disabled={deletingId === flat.id}
                     onClick={() => handleDeleteFlat(flat.id, flat.flatNumber, flat.buildingName)}
                     className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20 disabled:opacity-50 transition-all"
                   >
-                    {deletingId === flat.id ? 'Deleting...' : '🗑️ Delete'}
+                    {deletingId === flat.id ? 'Deleting...' : 'Delete'}
                   </button>
                 </div>
               )}

@@ -44,23 +44,23 @@ export function ReportsPage() {
 
   return (
     <section className="space-y-6">
-      <TopBar title="Society Reports & Analytics Export" subtitle="Generate comprehensive PDF, Excel, and CSV reports for residents, visitors, complaints, maintenance dues, and facilities." />
+      <TopBar title="Reports" />
 
       <div className="max-w-2xl rounded-[2rem] border border-white/10 bg-slate-900/60 p-8 backdrop-blur-md space-y-6">
-        <h2 className="text-xl font-bold text-white">Select Export Options</h2>
+        <h2 className="text-xl font-bold text-white">Export Report</h2>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-xs uppercase tracking-wider text-slate-400 mb-2 font-semibold">Report Module</label>
+            <label className="block text-xs uppercase tracking-wider text-slate-400 mb-2 font-semibold">Report Type</label>
             <select
               className="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white outline-none focus:border-cyan-400"
               value={reportType}
               onChange={(e) => setReportType(e.target.value)}
             >
-              <option value="resident">Resident Directory & Occupancy Report</option>
-              <option value="visitor">Visitor Traffic & Gate Verification Log Report</option>
-              <option value="complaint">Complaint Ticketing & Staff Performance Report</option>
-              <option value="maintenance">Maintenance Billing & Payment Collection Report</option>
+              <option value="resident">Residents</option>
+              <option value="visitor">Visitor Logs</option>
+              <option value="complaint">Complaints</option>
+              <option value="maintenance">Maintenance Billing</option>
             </select>
           </div>
 
