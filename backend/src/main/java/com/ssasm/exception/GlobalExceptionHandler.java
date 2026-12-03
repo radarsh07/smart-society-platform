@@ -74,6 +74,36 @@ public class GlobalExceptionHandler {
   }
 
   @ExceptionHandler({
+      org.springframework.security.access.AccessDeniedException.class
+  })
+  public ResponseEntity<ErrorResponse> handleAccessDeniedException(
+      Exception exception,
+      HttpServletRequest request) {
+    ErrorResponse response = ErrorResponse.builder()
+        .errorCode("FORBIDDEN")
+        .message("You do not have permission to access this resource")
+        .path(request.getRequestURI())
+        .timestamp(LocalDateTime.now())
+        .build();
+    return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+  }
+
+  @ExceptionHandler({
+      org.springframework.security.core.AuthenticationException.class
+  })
+  public ResponseEntity<ErrorResponse> handleAuthenticationException(
+      Exception exception,
+      HttpServletRequest request) {
+    ErrorResponse response = ErrorResponse.builder()
+        .errorCode("UNAUTHORIZED")
+        .message(exception.getMessage() != null ? exception.getMessage() : "Authentication required")
+        .path(request.getRequestURI())
+        .timestamp(LocalDateTime.now())
+        .build();
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+  }
+
+  @ExceptionHandler({
       org.springframework.dao.DataAccessException.class,
       java.sql.SQLException.class,
       org.hibernate.HibernateException.class

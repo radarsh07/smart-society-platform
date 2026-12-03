@@ -4,7 +4,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import com.ssasm.dto.security.DocumentAccessRequestResponse;
 import com.ssasm.entity.security.DocumentAccessRequest;
 import com.ssasm.entity.society.Resident;
 import com.ssasm.exception.ResourceNotFoundException;
@@ -36,11 +39,14 @@ public class DocumentAccessController {
   }
 
   @PostMapping("/request/{residentId}")
-  public ResponseEntity<ApiResponse<DocumentAccessRequest>> requestAccess(
+  @PreAuthorize("hasAnyAuthority('ROLE_SOCIETY_ADMIN', 'ROLE_SECURITY_GUARD')")
+  @Transactional
+  public ResponseEntity<ApiResponse<DocumentAccessRequestResponse>> requestAccess(
       @PathVariable Long residentId,
       @RequestParam String documentType,
       @AuthenticationPrincipal UserPrincipal principal) {
     Resident resident = residentRepository.findById(residentId)
+        .filter(r -> !r.isDeleted())
         .orElseThrow(() -> new ResourceNotFoundException("Resident not found"));
 
     DocumentAccessRequest req = new DocumentAccessRequest();
@@ -52,14 +58,17 @@ public class DocumentAccessController {
     req.setUpdatedBy(principal != null ? principal.getUsername() : "admin");
 
     DocumentAccessRequest saved = requestRepository.save(req);
-    return ResponseEntity.ok(ResponseUtil.success("Document access request sent to resident", saved));
+    return ResponseEntity.ok(ResponseUtil.success("Document access request sent to resident", toResponse(saved)));
   }
 
   @PutMapping("/{id}/respond")
-  public ResponseEntity<ApiResponse<DocumentAccessRequest>> respondToAccessRequest(
+  @PreAuthorize("hasAnyAuthority('ROLE_SOCIETY_ADMIN', 'ROLE_RESIDENT')")
+  @Transactional
+  public ResponseEntity<ApiResponse<DocumentAccessRequestResponse>> respondToAccessRequest(
       @PathVariable Long id,
       @RequestParam boolean approve) {
     DocumentAccessRequest req = requestRepository.findById(id)
+        .filter(r -> !r.isDeleted())
         .orElseThrow(() -> new ResourceNotFoundException("Request not found"));
 
     if (approve) {
@@ -71,12 +80,34 @@ public class DocumentAccessController {
     }
 
     DocumentAccessRequest saved = requestRepository.save(req);
-    return ResponseEntity.ok(ResponseUtil.success("Response recorded", saved));
+    return ResponseEntity.ok(ResponseUtil.success("Response recorded", toResponse(saved)));
   }
 
   @GetMapping
-  public ResponseEntity<ApiResponse<List<DocumentAccessRequest>>> listRequests(@AuthenticationPrincipal UserPrincipal principal) {
+  @PreAuthorize("hasAnyAuthority('ROLE_SOCIETY_ADMIN', 'ROLE_RESIDENT', 'ROLE_SECURITY_GUARD')")
+  @Transactional(readOnly = true)
+  public ResponseEntity<ApiResponse<List<DocumentAccessRequestResponse>>> listRequests(
+      @AuthenticationPrincipal UserPrincipal principal) {
     String username = principal != null ? principal.getUsername() : "admin";
-    return ResponseEntity.ok(ResponseUtil.success("Document access requests fetched", requestRepository.findByRequestedByAndDeletedFalse(username)));
+    List<DocumentAccessRequestResponse> items = requestRepository.findByRequestedByAndDeletedFalse(username)
+        .stream()
+        .map(this::toResponse)
+        .toList();
+    return ResponseEntity.ok(ResponseUtil.success("Document access requests fetched", items));
+  }
+
+  private DocumentAccessRequestResponse toResponse(DocumentAccessRequest req) {
+    Resident res = req.getResident();
+    return DocumentAccessRequestResponse.builder()
+        .id(req.getId())
+        .residentId(res != null ? res.getId() : null)
+        .residentName(res != null ? res.getFullName() : null)
+        .requestedBy(req.getRequestedBy())
+        .documentType(req.getDocumentType())
+        .status(req.getStatus())
+        .temporaryToken(req.getTemporaryToken())
+        .expiresAt(req.getExpiresAt())
+        .createdAt(req.getCreatedAt())
+        .build();
   }
 }

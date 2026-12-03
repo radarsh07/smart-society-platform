@@ -1,22 +1,45 @@
 import { useState } from 'react';
 import { TopBar } from '@/components/layout/TopBar';
 import { useToast } from '@/hooks/useToast';
+import { httpClient } from '@/services/httpClient';
 
 export function ReportsPage() {
   const [reportType, setReportType] = useState('resident');
   const [format, setFormat] = useState('csv');
+  const [downloading, setDownloading] = useState(false);
   const { pushToast } = useToast();
 
-  const handleDownload = () => {
-    const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
-    const url = `${apiBase}/reports/export?type=${reportType}&format=${format}`;
-    window.open(url, '_blank');
+  const handleDownload = async () => {
+    setDownloading(true);
+    try {
+      const res = await httpClient.get('/reports/export', {
+        params: { type: reportType, format },
+        responseType: 'blob',
+      });
+      const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8;' });
+      const blobUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = `${reportType}_report.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(blobUrl);
 
-    pushToast({
-      type: 'success',
-      title: 'Report Download Started',
-      description: `Downloading ${reportType.toUpperCase()} report in ${format.toUpperCase()} format.`,
-    });
+      pushToast({
+        type: 'success',
+        title: 'Report Downloaded',
+        description: `Downloaded ${reportType.toUpperCase()} report in CSV format.`,
+      });
+    } catch {
+      pushToast({
+        type: 'error',
+        title: 'Download Failed',
+        description: 'Could not export report. Please verify backend connection and admin session.',
+      });
+    } finally {
+      setDownloading(false);
+    }
   };
 
   return (
@@ -71,9 +94,10 @@ export function ReportsPage() {
 
         <button
           onClick={handleDownload}
-          className="w-full rounded-2xl bg-cyan-400 py-3.5 font-bold text-slate-950 hover:bg-cyan-300 transition-colors flex items-center justify-center gap-2"
+          disabled={downloading}
+          className="w-full rounded-2xl bg-cyan-400 py-3.5 font-bold text-slate-950 hover:bg-cyan-300 transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
         >
-          <span>Download Formatted Report</span>
+          <span>{downloading ? 'Exporting Report...' : 'Download Formatted Report'}</span>
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
         </button>
       </div>

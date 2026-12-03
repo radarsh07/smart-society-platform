@@ -57,9 +57,9 @@ export function ParkingPage() {
     }
   };
 
-  const handleAllocateSlot = async (vehicleId: number) => {
+  const handleAllocateSlot = async (residentId: number, vehicleId: number) => {
     try {
-      await parkingApi.allocateParking(1, vehicleId);
+      await parkingApi.allocateParking(residentId, vehicleId);
       pushToast({ type: 'success', title: 'Parking Allocated', description: 'Assigned parking slot to vehicle.' });
       loadData();
     } catch {
@@ -106,7 +106,7 @@ export function ParkingPage() {
                     <div className="flex items-center justify-between pt-3 border-t border-white/10 text-xs">
                       <span className="text-slate-400">Owner: {v.residentName || `Resident #${v.residentId}`}</span>
                       <button
-                        onClick={() => handleAllocateSlot(v.id)}
+                        onClick={() => handleAllocateSlot(v.residentId || 1, v.id)}
                         className="rounded-xl bg-cyan-400/10 hover:bg-cyan-400/20 border border-cyan-400/30 px-3 py-1 font-medium text-cyan-300"
                       >
                         Auto-Allocate Slot

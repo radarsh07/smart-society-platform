@@ -177,6 +177,9 @@ public class AuthServiceImpl implements AuthService {
 
   @Override
   public UserSummaryResponse me(UserPrincipal principal) {
+    if (principal == null) {
+      throw new UnauthorizedException("Authentication required");
+    }
     User user = userRepository.findByUsernameIgnoreCase(principal.getUsername())
         .orElseThrow(() -> new ResourceNotFoundException("Authenticated user not found"));
     return authUserMapper.toSummaryResponse(user);
@@ -184,6 +187,9 @@ public class AuthServiceImpl implements AuthService {
 
   @Override
   public PasswordChangeResponse changePassword(ChangePasswordRequest request, UserPrincipal principal, String ipAddress) {
+    if (principal == null) {
+      throw new UnauthorizedException("Authentication required");
+    }
     User user = userRepository.findByUsernameIgnoreCase(principal.getUsername())
         .orElseThrow(() -> new ResourceNotFoundException("Authenticated user not found"));
 
@@ -222,9 +228,10 @@ public class AuthServiceImpl implements AuthService {
       jwtRevocationService.revoke(token, expiresAt);
     }
 
+    String uname = principal != null ? principal.getUsername() : "anonymous";
     authenticationAuditService.log(AuthenticationAuditEvent.builder()
         .timestamp(DateUtil.nowUtc())
-        .username(principal.getUsername())
+        .username(uname)
         .ipAddress(ipAddress)
         .action("LOGOUT")
         .result("SUCCESS")

@@ -51,7 +51,10 @@ public class SecurityConfig {
                 "/actuator/**",
                 "/ws/**",
                 ApiPaths.LOGIN,
-                "/api/auth/**"
+                "/api/auth/public-societies",
+                "/api/auth/public-buildings",
+                "/api/auth/public-flats",
+                "/api/auth/self-register-resident"
             ).permitAll()
             .requestMatchers("/error").permitAll()
             .anyRequest().authenticated())
