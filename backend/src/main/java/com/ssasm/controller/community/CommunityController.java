@@ -98,7 +98,7 @@ public class CommunityController {
   }
 
   @PostMapping("/staff")
-  @SocietyAdminOnly
+  @org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('ROLE_SOCIETY_ADMIN', 'ROLE_SOCIETY_STAFF')")
   public ResponseEntity<ApiResponse<StaffResponse>> createStaff(
       @Valid @RequestBody StaffResponse request,
       @AuthenticationPrincipal UserPrincipal principal,

@@ -71,7 +71,7 @@ export function ComplaintsPage() {
     }
 
     try {
-      const resStaff: any = await staffApi.getStaff(0, 100);
+      const resStaff: any = await staffApi.getStaff(0, 500);
       const staff: Staff[] = Array.isArray(resStaff)
         ? resStaff
         : Array.isArray(resStaff?.data)

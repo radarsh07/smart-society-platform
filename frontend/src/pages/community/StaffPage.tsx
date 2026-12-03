@@ -24,7 +24,7 @@ export function StaffPage() {
   const loadStaff = async () => {
     setLoading(true);
     try {
-      const res = await staffApi.getStaff(0, 100);
+      const res = await staffApi.getStaff(0, 500);
       setStaffList(res.data?.content || []);
     } catch {
       pushToast({ type: 'error', title: 'Failed to load staff list', description: 'Check connection.' });
