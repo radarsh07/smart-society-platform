@@ -28,6 +28,8 @@ public interface CommunityService {
 
   ComplaintResponse updateComplaintStatus(Long complaintId, com.ssasm.enums.ComplaintStatus status, String username, String ipAddress);
 
+  int reconcileUnassignedComplaints();
+
   PageResponse<ComplaintResponse> listComplaints(int page, int size, String sortBy, String sortDirection);
 
   StaffResponse createStaff(StaffResponse request, String username, String ipAddress);

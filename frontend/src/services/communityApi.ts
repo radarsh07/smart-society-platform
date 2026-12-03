@@ -43,6 +43,10 @@ export const complaintApi = {
     const res = await httpClient.put<ApiResponse<Complaint>>(`/community/complaints/${id}/status?status=${status}`);
     return res.data;
   },
+  autoAssignPending: async (): Promise<ApiResponse<number>> => {
+    const res = await httpClient.post<ApiResponse<number>>('/community/complaints/auto-assign');
+    return res.data;
+  },
 };
 
 // 2. Staff Management

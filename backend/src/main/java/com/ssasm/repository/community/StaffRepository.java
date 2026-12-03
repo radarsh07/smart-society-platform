@@ -17,5 +17,7 @@ public interface StaffRepository extends BaseRepository<Staff, Long> {
 
   Optional<Staff> findByUserIdAndDeletedFalse(Long userId);
 
+  Optional<Staff> findFirstByUserIdAndDeletedFalse(Long userId);
+
   Optional<Staff> findByEmailIgnoreCaseAndDeletedFalse(String email);
 }

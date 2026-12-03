@@ -68,7 +68,7 @@ public class CommunityMapper {
       assignedStaffName = complaint.getAssignedStaff().getFullName();
       if (staffRepository != null) {
         try {
-          java.util.Optional<Staff> sOpt = staffRepository.findByUserIdAndDeletedFalse(complaint.getAssignedStaff().getId());
+          java.util.Optional<Staff> sOpt = staffRepository.findFirstByUserIdAndDeletedFalse(complaint.getAssignedStaff().getId());
           if (sOpt.isPresent()) {
             Staff s = sOpt.get();
             assignedStaffId = s.getId();

@@ -29,6 +29,7 @@ export interface ComplaintRequest {
   subject: string;
   description: string;
   priority: ComplaintPriority;
+  assignedStaffId?: number;
   imageUrls?: string[];
 }
 

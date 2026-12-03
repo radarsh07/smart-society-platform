@@ -27,5 +27,7 @@ public class ComplaintRequest {
 
   private ComplaintPriority priority = ComplaintPriority.MEDIUM;
 
+  private Long assignedStaffId;
+
   private List<@Size(max = 250) String> imageUrls;
 }

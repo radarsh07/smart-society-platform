@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Clock, History, Plus, CheckCircle2, UserCog, X } from 'lucide-react';
 import { complaintApi, staffApi } from '@/services/communityApi';
 import type { Complaint, ComplaintRequest, ComplaintPriority, Staff } from '@/types/community';
 import { TopBar } from '@/components/layout/TopBar';
@@ -6,10 +7,13 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { useToast } from '@/hooks/useToast';
 import { useRole } from '@/context/RoleContext';
 
+type ComplaintTab = 'PENDING' | 'HISTORY';
+
 export function ComplaintsPage() {
   const { role, user } = useRole();
   const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [staffList, setStaffList] = useState<Staff[]>([]);
+  const [activeTab, setActiveTab] = useState<ComplaintTab>('PENDING');
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -23,44 +27,64 @@ export function ComplaintsPage() {
     subject: '',
     description: '',
     priority: 'MEDIUM',
+    assignedStaffId: 0,
     imageUrls: [],
   });
 
-  const loadData = async () => {
+  const loadData = async (runAutoAssign = false) => {
     setLoading(true);
     try {
-      const resComplaints: any = await complaintApi.getComplaints(0, 50);
-      const items: Complaint[] = Array.isArray(resComplaints)
+      const resComplaints: any = await complaintApi.getComplaints(0, 100);
+      let items: Complaint[] = Array.isArray(resComplaints)
         ? resComplaints
         : Array.isArray(resComplaints?.data)
           ? resComplaints.data
           : (resComplaints?.data?.content || resComplaints?.content || []);
+
+      if (
+        runAutoAssign &&
+        (role === 'ADMIN' || role === 'STAFF') &&
+        items.some((c) => (c.status === 'OPEN' || c.status === ('PENDING' as any)) && !c.assignedStaffId)
+      ) {
+        try {
+          const autoRes: any = await complaintApi.autoAssignPending();
+          const count = autoRes?.data ?? autoRes ?? 0;
+          if (count > 0) {
+            const refreshed: any = await complaintApi.getComplaints(0, 100);
+            items = Array.isArray(refreshed)
+              ? refreshed
+              : Array.isArray(refreshed?.data)
+                ? refreshed.data
+                : (refreshed?.data?.content || refreshed?.content || []);
+          }
+        } catch {
+          // Ignore if reconcile fails silently
+        }
+      }
+
       setComplaints(items);
     } catch (err: any) {
       console.error('Failed to load complaints:', err);
-      pushToast({ type: 'error', title: 'Failed to load complaints data' });
+      pushToast({ type: 'error', title: 'Failed to load complaints' });
     } finally {
       setLoading(false);
     }
 
-    // Only Admin and Staff need the staff list for assignment
-    if (role === 'ADMIN' || role === 'STAFF') {
-      try {
-        const resStaff: any = await staffApi.getStaff(0, 50);
-        const staff: Staff[] = Array.isArray(resStaff)
-          ? resStaff
-          : Array.isArray(resStaff?.data)
-            ? resStaff.data
-            : (resStaff?.data?.content || resStaff?.content || []);
-        setStaffList(staff);
-      } catch (err) {
-        console.warn('Staff list could not be loaded:', err);
-      }
+    try {
+      const resStaff: any = await staffApi.getStaff(0, 100);
+      const staff: Staff[] = Array.isArray(resStaff)
+        ? resStaff
+        : Array.isArray(resStaff?.data)
+          ? resStaff.data
+          : (resStaff?.data?.content || resStaff?.content || []);
+      setStaffList(staff);
+    } catch (err) {
+      console.warn('Staff list could not be loaded:', err);
     }
   };
 
   useEffect(() => {
-    loadData();
+    loadData(true);
   }, [role]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -68,14 +92,22 @@ export function ComplaintsPage() {
     setSubmitting(true);
     try {
       const payload: ComplaintRequest = {
-        ...form,
         residentId: user?.id || form.residentId || 1,
+        categoryId: form.categoryId,
+        subject: form.subject,
+        description: form.description,
+        priority: form.priority,
+        assignedStaffId: form.assignedStaffId && form.assignedStaffId > 0 ? form.assignedStaffId : undefined,
+        imageUrls: form.imageUrls,
       };
-      await complaintApi.createComplaint(payload);
+      const res = await complaintApi.createComplaint(payload);
+      const created = res.data;
       pushToast({
         type: 'success',
-        title: 'Complaint Ticket Raised',
-        description: 'Ticket created successfully and queued for staff assignment.',
+        title: 'Complaint Created',
+        description: created?.assignedStaffName
+          ? `Assigned to ${created.assignedStaffName}`
+          : 'Queued for technician assignment.',
       });
       setShowModal(false);
       setForm({
@@ -84,13 +116,14 @@ export function ComplaintsPage() {
         subject: '',
         description: '',
         priority: 'MEDIUM',
+        assignedStaffId: 0,
         imageUrls: [],
       });
-      // Immediately reload data to show the new ticket
-      await loadData();
+      setActiveTab('PENDING');
+      await loadData(false);
     } catch (err: any) {
       console.error('Submission failed:', err);
-      const msg = err?.response?.data?.message || 'Please check your inputs and try again.';
+      const msg = err?.response?.data?.message || 'Could not create complaint.';
       pushToast({ type: 'error', title: 'Submission failed', description: msg });
     } finally {
       setSubmitting(false);
@@ -101,7 +134,12 @@ export function ComplaintsPage() {
     try {
       await complaintApi.updateStatus(id, newStatus);
       setComplaints(prev => prev.map(c => c.id === id ? { ...c, status: newStatus as any } : c));
-      pushToast({ type: 'success', title: 'Ticket Status Updated', description: `Status changed to ${newStatus}` });
+      const movedToHistory = newStatus === 'RESOLVED' || newStatus === 'CLOSED';
+      pushToast({
+        type: 'success',
+        title: movedToHistory ? 'Marked Done' : 'Status Updated',
+        description: movedToHistory ? 'Moved to History.' : `Status updated to ${newStatus}.`,
+      });
     } catch {
       pushToast({ type: 'error', title: 'Failed to update status' });
     }
@@ -110,29 +148,21 @@ export function ComplaintsPage() {
   const handleAssignStaff = async (complaintId: number) => {
     try {
       await complaintApi.assignComplaint(complaintId, selectedStaffId > 0 ? selectedStaffId : undefined);
-      if (selectedStaffId === 0) {
-        setComplaints(prev => prev.map(c => c.id === complaintId ? {
-          ...c,
-          assignedStaffId: undefined,
-          assignedStaffName: undefined,
-          status: 'OPEN'
-        } : c));
-        pushToast({ type: 'info', title: 'Ticket Unassigned', description: 'Complaint returned to Open queue.' });
-      } else {
-        const staffObj = staffList.find(s => s.id === selectedStaffId);
-        setComplaints(prev => prev.map(c => c.id === complaintId ? {
-          ...c,
-          assignedStaffId: selectedStaffId,
-          assignedStaffName: staffObj ? `${staffObj.fullName} (${staffObj.specialization || 'Staff'})` : 'Assigned Technician',
-          status: 'IN_PROGRESS'
-        } : c));
-        pushToast({ type: 'success', title: 'Technician Assigned', description: 'Status updated to In Progress.' });
-      }
+      await loadData(false);
+      pushToast({
+        type: selectedStaffId > 0 ? 'success' : 'info',
+        title: selectedStaffId > 0 ? 'Technician Assigned' : 'Ticket Unassigned',
+      });
       setAssigningId(null);
     } catch {
       pushToast({ type: 'error', title: 'Assignment failed' });
     }
   };
+
+  const isCompletedStatus = (status: string) => status === 'RESOLVED' || status === 'CLOSED';
+  const pendingComplaints = complaints.filter((c) => !isCompletedStatus(c.status));
+  const historyComplaints = complaints.filter((c) => isCompletedStatus(c.status));
+  const displayedComplaints = activeTab === 'PENDING' ? pendingComplaints : historyComplaints;
 
   const getPriorityBadge = (priority: ComplaintPriority) => {
     switch (priority) {
@@ -156,70 +186,102 @@ export function ComplaintsPage() {
   };
 
   return (
-    <section className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <TopBar
-          title={role === 'RESIDENT' ? 'My Complaints' : 'Complaints'}
-        />
-        {(role === 'RESIDENT' || role === 'ADMIN') && (
-          <button
-            onClick={() => setShowModal(true)}
-            className="self-start rounded-2xl bg-cyan-400 px-5 py-3 font-semibold text-slate-950 hover:bg-cyan-300 transition-all shadow-lg hover:shadow-cyan-500/20 sm:self-auto text-xs"
-          >
-            + Raise Complaint
-          </button>
-        )}
+    <section className="space-y-6 animate-fade-up">
+      <TopBar
+        title={role === 'RESIDENT' ? 'My Complaints' : 'Complaints'}
+        action={
+          (role === 'RESIDENT' || role === 'ADMIN') && (
+            <button
+              onClick={() => setShowModal(true)}
+              className="inline-flex items-center gap-2 rounded-2xl bg-cyan-400 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-300 transition shadow-lg shadow-cyan-500/20"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Raise Complaint</span>
+            </button>
+          )
+        }
+      />
+
+      {/* Tabs: Pending Work vs History */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
+        <button
+          type="button"
+          onClick={() => setActiveTab('PENDING')}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+            activeTab === 'PENDING'
+              ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 shadow'
+              : 'text-slate-400 hover:text-white hover:bg-white/5'
+          }`}
+        >
+          <Clock className="h-3.5 w-3.5" />
+          <span>Pending Work</span>
+          <span className="rounded-full bg-amber-500/25 text-amber-300 px-2 py-0.5 text-[10px] font-extrabold border border-amber-500/30">
+            {pendingComplaints.length}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('HISTORY')}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+            activeTab === 'HISTORY'
+              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow'
+              : 'text-slate-400 hover:text-white hover:bg-white/5'
+          }`}
+        >
+          <History className="h-3.5 w-3.5" />
+          <span>History</span>
+          <span className="rounded-full bg-emerald-500/25 text-emerald-300 px-2 py-0.5 text-[10px] font-extrabold border border-emerald-500/30">
+            {historyComplaints.length}
+          </span>
+        </button>
       </div>
 
       {loading ? (
         <LoadingSpinner />
-      ) : complaints.length === 0 ? (
-        <div className="rounded-[2rem] border border-white/10 bg-white/5 p-12 text-center text-slate-400">
-          <p className="text-lg font-medium">No complaints found</p>
-          <p className="mt-1 text-sm text-slate-500">Raise a new complaint ticket to start tracking issues.</p>
+      ) : displayedComplaints.length === 0 ? (
+        <div className="rounded-[2rem] border border-white/10 glass-panel p-12 text-center text-slate-400">
+          <p className="text-base font-medium text-white">
+            {activeTab === 'PENDING' ? 'No pending complaints' : 'No completed complaints in history'}
+          </p>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {complaints.map((item) => (
-            <article key={item.id} className="flex flex-col justify-between rounded-3xl border border-white/10 bg-slate-900/60 p-6 backdrop-blur-md hover:border-white/20 transition-all">
+          {displayedComplaints.map((item) => (
+            <article key={item.id} className="flex flex-col justify-between rounded-3xl border border-white/10 glass-panel p-6 interactive-card">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-semibold text-cyan-400">{item.ticketNumber || `CMP-#${item.id}`}</span>
-                  <span className={`rounded-xl border px-2.5 py-1 text-xs font-medium ${getPriorityBadge(item.priority)}`}>
-                    Priority: {item.priority}
+                  <span className={`rounded-xl border px-2.5 py-1 text-[11px] font-semibold ${getPriorityBadge(item.priority)}`}>
+                    {item.priority}
                   </span>
                 </div>
 
                 <h3 className="text-lg font-bold text-white">{item.subject}</h3>
                 <p className="text-sm text-slate-300 line-clamp-3 leading-relaxed">{item.description}</p>
-                
+
                 <div className="pt-1 flex flex-wrap gap-2">
-                  <span className="rounded-lg bg-slate-950 px-2.5 py-1 text-xs font-semibold text-slate-300 border border-white/5">
-                    Category: {item.categoryName || 'General Maintenance'}
+                  <span className="rounded-lg bg-slate-950 px-2.5 py-1 text-xs font-semibold text-slate-300 border border-white/10">
+                    {item.categoryName || 'General Maintenance'}
                   </span>
                 </div>
               </div>
 
               <div className="mt-6 pt-4 border-t border-white/10 space-y-3 text-xs text-slate-400">
                 <div className="flex justify-between">
-                  <span>Resident:</span>
+                  <span>Resident</span>
                   <span className="font-medium text-slate-200">{item.residentName || `Resident #${item.residentId}`}</span>
                 </div>
 
-                <div className="flex justify-between items-center">
-                  <span>Assigned Staff:</span>
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-medium text-cyan-300">{item.assignedStaffName || 'Unassigned (Open Queue)'}</span>
-                    {item.assignedStaffName && (
-                      <span className="rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 border border-emerald-500/30">
-                        Assigned
-                      </span>
-                    )}
-                  </div>
+                <div className="flex justify-between items-center gap-2">
+                  <span>Technician</span>
+                  <span className={`font-medium truncate max-w-[190px] ${item.assignedStaffName ? 'text-cyan-300' : 'text-amber-300'}`}>
+                    {item.assignedStaffName || 'Unassigned'}
+                  </span>
                 </div>
 
                 {/* Society Admin Staff Assignment & Reassignment Controls */}
-                {role === 'ADMIN' && (
+                {role === 'ADMIN' && activeTab === 'PENDING' && (
                   <div className="pt-2 border-t border-white/5 space-y-2">
                     {assigningId === item.id ? (
                       <div className="flex gap-2 items-center">
@@ -228,7 +290,7 @@ export function ComplaintsPage() {
                           value={selectedStaffId}
                           onChange={(e) => setSelectedStaffId(Number(e.target.value))}
                         >
-                          <option value={0}>-- Unassigned (Open Queue) --</option>
+                          <option value={0}>Unassigned</option>
                           {staffList.map(staff => (
                             <option key={staff.id} value={staff.id}>
                               {staff.fullName} ({staff.specialization || 'General'}) {staff.workStatus && staff.workStatus !== 'AVAILABLE' ? `[${staff.workStatus}]` : ''}
@@ -243,41 +305,57 @@ export function ComplaintsPage() {
                         </button>
                         <button
                           onClick={() => setAssigningId(null)}
-                          className="text-slate-400 hover:text-white text-xs"
+                          className="text-slate-400 hover:text-white p-1"
                         >
-                          ✕
+                          <X className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     ) : (
                       <button
                         onClick={() => { setAssigningId(item.id); setSelectedStaffId(item.assignedStaffId || 0); }}
-                        className="w-full rounded-xl border border-purple-500/30 bg-purple-500/10 py-1.5 text-xs font-bold text-purple-300 hover:bg-purple-500/20"
+                        className="w-full rounded-xl border border-purple-500/30 bg-purple-500/10 py-1.5 text-xs font-bold text-purple-300 hover:bg-purple-500/20 inline-flex items-center justify-center gap-1.5"
                       >
-                        {item.assignedStaffName ? 'Reassign Technician' : 'Assign Technician'}
+                        <UserCog className="h-3.5 w-3.5" />
+                        <span>{item.assignedStaffName ? 'Reassign Technician' : 'Assign Technician'}</span>
                       </button>
                     )}
                   </div>
                 )}
 
-                {/* Status Workflow Selector for Staff / Admin / Resident */}
-                <div className="flex justify-between items-center pt-2">
-                  <span>Status:</span>
-                  {role === 'ADMIN' || role === 'STAFF' ? (
-                    <select
-                      value={item.status}
-                      onChange={(e) => handleStatusChange(item.id, e.target.value)}
-                      className={`rounded-xl border px-3 py-1 text-xs font-semibold outline-none cursor-pointer bg-slate-950 ${getStatusBadge(item.status)}`}
-                    >
-                      <option value="OPEN">OPEN / PENDING</option>
-                      <option value="IN_PROGRESS">IN_PROGRESS</option>
-                      <option value="RESOLVED">RESOLVED</option>
-                      <option value="CLOSED">CLOSED</option>
-                    </select>
-                  ) : (
-                    <span className={`rounded-xl border px-3 py-1 text-xs font-semibold ${getStatusBadge(item.status)}`}>
-                      {item.status}
-                    </span>
-                  )}
+                {/* Status Workflow Selector + Mark Done */}
+                <div className="flex justify-between items-center pt-2 gap-2">
+                  <span>Status</span>
+                  <div className="flex items-center gap-2">
+                    {role === 'ADMIN' || role === 'STAFF' ? (
+                      <>
+                        <select
+                          value={item.status}
+                          onChange={(e) => handleStatusChange(item.id, e.target.value)}
+                          className={`rounded-xl border px-3 py-1 text-xs font-semibold outline-none cursor-pointer bg-slate-950 ${getStatusBadge(item.status)}`}
+                        >
+                          <option value="OPEN">OPEN</option>
+                          <option value="IN_PROGRESS">IN_PROGRESS</option>
+                          <option value="RESOLVED">RESOLVED</option>
+                          <option value="CLOSED">CLOSED</option>
+                        </select>
+                        {activeTab === 'PENDING' && (
+                          <button
+                            type="button"
+                            onClick={() => handleStatusChange(item.id, 'RESOLVED')}
+                            className="inline-flex items-center gap-1 rounded-xl bg-emerald-400 hover:bg-emerald-300 px-2.5 py-1 text-[11px] font-bold text-slate-950 transition"
+                            title="Mark work done and move to History"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            <span>Done</span>
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      <span className={`rounded-xl border px-3 py-1 text-xs font-semibold ${getStatusBadge(item.status)}`}>
+                        {item.status}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
             </article>
@@ -287,13 +365,13 @@ export function ComplaintsPage() {
 
       {/* Raise Complaint Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md">
           <div className="w-full max-w-lg rounded-[2rem] border border-cyan-500/30 bg-slate-900 p-6 space-y-6 shadow-2xl">
-            <div className="flex justify-between items-center">
-              <h2 className="text-xl font-bold text-white">
-                Raise Complaint
-              </h2>
-              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+            <div className="flex justify-between items-center border-b border-white/10 pb-3">
+              <h2 className="text-lg font-bold text-white">Raise Complaint</h2>
+              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-white p-1">
+                <X className="h-4 w-4" />
+              </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -349,27 +427,46 @@ export function ComplaintsPage() {
                     <option value={1}>Plumbing Services</option>
                     <option value={2}>Electrical Maintenance</option>
                     <option value={3}>Elevator / Lift</option>
-                    <option value={4}>Cleanliness & Waste</option>
-                    <option value={5}>Security & Access</option>
+                    <option value={4}>Cleanliness &amp; Waste</option>
+                    <option value={5}>Security &amp; Access</option>
                     <option value={6}>General Maintenance</option>
                   </select>
                 </div>
               </div>
 
-              <div className="flex gap-3 pt-4">
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs uppercase tracking-wider text-slate-400">Technician (Optional)</label>
+                  <span className="text-[10px] font-medium text-emerald-400">Auto-assigns free specialist</span>
+                </div>
+                <select
+                  className="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-white outline-none focus:border-cyan-400 text-sm"
+                  value={form.assignedStaffId || 0}
+                  onChange={(e) => setForm({ ...form, assignedStaffId: Number(e.target.value) })}
+                >
+                  <option value={0}>Auto-Assign (Free Matching Staff)</option>
+                  {staffList.map((staff) => (
+                    <option key={staff.id} value={staff.id}>
+                      {staff.fullName} — {staff.specialization || 'Staff'} [{staff.workStatus || 'AVAILABLE'}]
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="flex-1 rounded-2xl border border-white/10 bg-white/5 py-3 font-semibold text-slate-300 hover:bg-white/10 text-sm"
+                  className="flex-1 rounded-2xl border border-white/10 bg-white/5 py-3 font-semibold text-slate-300 hover:bg-white/10 text-xs"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 rounded-2xl bg-cyan-400 py-3 font-bold text-slate-950 hover:bg-cyan-300 text-sm shadow-md"
+                  className="flex-1 rounded-2xl bg-cyan-400 py-3 font-bold text-slate-950 hover:bg-cyan-300 text-xs shadow-md disabled:opacity-50"
                 >
-                  {submitting ? 'Creating Ticket...' : 'Submit Ticket'}
+                  {submitting ? 'Submitting...' : 'Submit Complaint'}
                 </button>
               </div>
             </form>

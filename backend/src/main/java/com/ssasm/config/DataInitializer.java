@@ -39,7 +39,8 @@ public class DataInitializer {
       com.ssasm.repository.society.SocietyRepository societyRepository,
       com.ssasm.repository.society.BuildingRepository buildingRepository,
       com.ssasm.repository.society.FlatRepository flatRepository,
-      com.ssasm.repository.society.ResidentRepository residentRepository) {
+      com.ssasm.repository.society.ResidentRepository residentRepository,
+      com.ssasm.service.community.CommunityService communityService) {
     return args -> {
       try {
         log.info("Starting initial database role and admin account verification...");
@@ -227,6 +228,11 @@ public class DataInitializer {
             slot.setUpdatedBy("SYSTEM");
             parkingSlotRepository.save(slot);
           }
+        }
+        // 7. Reconcile any existing unassigned open complaints to free matching staff
+        int autoAssigned = communityService.reconcileUnassignedComplaints();
+        if (autoAssigned > 0) {
+          log.info("Auto-assigned {} existing unassigned complaints to free staff.", autoAssigned);
         }
         log.info("Database bootstrap completed successfully.");
       } catch (Exception ex) {

@@ -80,6 +80,13 @@ public class CommunityController {
     return ResponseEntity.ok(ResponseUtil.success("Complaint status updated successfully", response));
   }
 
+  @PostMapping("/complaints/auto-assign")
+  @org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('ROLE_SOCIETY_ADMIN', 'ROLE_SOCIETY_STAFF')")
+  public ResponseEntity<ApiResponse<Integer>> autoAssignPendingComplaints() {
+    int assignedCount = communityService.reconcileUnassignedComplaints();
+    return ResponseEntity.ok(ResponseUtil.success("Auto-assigned pending complaints", assignedCount));
+  }
+
   @GetMapping("/complaints")
   @org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('ROLE_SOCIETY_ADMIN', 'ROLE_RESIDENT', 'ROLE_SOCIETY_STAFF')")
   public ResponseEntity<ApiResponse<PageResponse<ComplaintResponse>>> listComplaints(

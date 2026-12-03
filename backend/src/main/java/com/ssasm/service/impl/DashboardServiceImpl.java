@@ -56,7 +56,19 @@ public class DashboardServiceImpl implements DashboardService {
     long totalResidents = residentRepository.count();
     long occupiedFlats = flatRepository.countByStatus("OCCUPIED");
     long vacantFlats = flatRepository.countByStatus("VACANT");
-    long pendingComplaints = complaintRepository.count();
+    long pendingComplaints = complaintRepository.countByStatusInAndDeletedFalse(
+        java.util.List.of(
+            com.ssasm.enums.ComplaintStatus.OPEN,
+            com.ssasm.enums.ComplaintStatus.PENDING,
+            com.ssasm.enums.ComplaintStatus.IN_PROGRESS
+        )
+    );
+    long resolvedComplaints = complaintRepository.countByStatusInAndDeletedFalse(
+        java.util.List.of(
+            com.ssasm.enums.ComplaintStatus.RESOLVED,
+            com.ssasm.enums.ComplaintStatus.CLOSED
+        )
+    );
     long activeFacilityBookings = facilityBookingRepository.count();
     long parcelStats = parcelRepository.count();
     long serviceStats = serviceBookingRepository.count();
@@ -98,7 +110,7 @@ public class DashboardServiceImpl implements DashboardService {
         .vacantFlats(vacantFlats)
         .visitorsToday(0L)
         .pendingComplaints(pendingComplaints)
-        .resolvedComplaints(0L)
+        .resolvedComplaints(resolvedComplaints)
         .monthlyMaintenanceCollection(BigDecimal.ZERO)
         .pendingPayments(BigDecimal.ZERO)
         .activeFacilityBookings(activeFacilityBookings)

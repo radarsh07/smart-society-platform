@@ -80,6 +80,8 @@ public class CommunityServiceImpl implements CommunityService {
   private final ResidentRepository residentRepository;
   private final com.ssasm.repository.community.PaymentRepository paymentRepository;
   private final com.ssasm.repository.auth.UserRepository userRepository;
+  private final com.ssasm.repository.auth.RoleRepository roleRepository;
+  private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
   private final CommunityMapper communityMapper;
   private final DomainAuditService domainAuditService;
 
@@ -100,6 +102,8 @@ public class CommunityServiceImpl implements CommunityService {
       ResidentRepository residentRepository,
       com.ssasm.repository.community.PaymentRepository paymentRepository,
       com.ssasm.repository.auth.UserRepository userRepository,
+      com.ssasm.repository.auth.RoleRepository roleRepository,
+      org.springframework.security.crypto.password.PasswordEncoder passwordEncoder,
       CommunityMapper communityMapper,
       DomainAuditService domainAuditService) {
     this.complaintRepository = complaintRepository;
@@ -118,6 +122,8 @@ public class CommunityServiceImpl implements CommunityService {
     this.residentRepository = residentRepository;
     this.paymentRepository = paymentRepository;
     this.userRepository = userRepository;
+    this.roleRepository = roleRepository;
+    this.passwordEncoder = passwordEncoder;
     this.communityMapper = communityMapper;
     this.domainAuditService = domainAuditService;
   }
@@ -145,7 +151,6 @@ public class CommunityServiceImpl implements CommunityService {
     complaint.setCategory(category);
     complaint.setSubject(request.getSubject().trim());
     complaint.setDescription(request.getDescription().trim());
-    // Auto-detect priority intelligently based on keywords (fire, water leak, gas, electrical hazard, etc.)
     com.ssasm.enums.ComplaintPriority determinedPriority = determineAutoPriority(
         category != null ? category.getName() : null,
         request.getSubject(),
@@ -157,7 +162,13 @@ public class CommunityServiceImpl implements CommunityService {
     complaint.setImageUrls(request.getImageUrls());
     complaint.setCreatedBy(username);
     complaint.setUpdatedBy(username);
-    autoAssignStaffIfAvailable(complaint, category, request.getSubject(), request.getDescription());
+
+    if (request.getAssignedStaffId() != null && request.getAssignedStaffId() > 0) {
+      assignStaffEntityToComplaint(complaint, request.getAssignedStaffId());
+    } else {
+      autoAssignStaffIfAvailable(complaint, category, request.getSubject(), request.getDescription());
+    }
+
     Complaint saved = complaintRepository.save(complaint);
     domainAuditService.log(buildEvent(username, ipAddress, "CREATE", "Complaint", saved.getId().toString(), "SUCCESS", "Complaint created"));
     return communityMapper.toComplaintResponse(saved);
@@ -173,18 +184,7 @@ public class CommunityServiceImpl implements CommunityService {
       complaint.setAssignedAt(null);
       complaint.setStatus(com.ssasm.enums.ComplaintStatus.OPEN);
     } else {
-      Staff staff = staffRepository.findById(staffId).orElse(null);
-      if (staff != null && staff.getUser() != null) {
-        complaint.setAssignedStaff(staff.getUser());
-      } else if (staff != null) {
-        com.ssasm.entity.auth.User staffUser = userRepository.findByEmailIgnoreCase(staff.getEmail())
-            .orElseGet(() -> userRepository.findByUsernameIgnoreCase("staff").orElse(null));
-        complaint.setAssignedStaff(staffUser);
-      } else {
-        userRepository.findById(staffId).ifPresent(complaint::setAssignedStaff);
-      }
-      complaint.setAssignedAt(LocalDateTime.now());
-      complaint.setStatus(com.ssasm.enums.ComplaintStatus.IN_PROGRESS);
+      assignStaffEntityToComplaint(complaint, staffId);
     }
     if (priority != null) {
       complaint.setPriority(priority);
@@ -213,6 +213,25 @@ public class CommunityServiceImpl implements CommunityService {
   }
 
   @Override
+  public int reconcileUnassignedComplaints() {
+    java.util.List<Complaint> pending = complaintRepository.findByDeletedFalseAndAssignedStaffIsNullAndStatusIn(
+        java.util.List.of(com.ssasm.enums.ComplaintStatus.OPEN, com.ssasm.enums.ComplaintStatus.PENDING)
+    );
+    if (pending == null || pending.isEmpty()) {
+      return 0;
+    }
+    int assignedCount = 0;
+    for (Complaint c : pending) {
+      autoAssignStaffIfAvailable(c, c.getCategory(), c.getSubject(), c.getDescription());
+      if (c.getAssignedStaff() != null) {
+        complaintRepository.save(c);
+        assignedCount++;
+      }
+    }
+    return assignedCount;
+  }
+
+  @Override
   @Transactional(readOnly = true)
   public PageResponse<ComplaintResponse> listComplaints(int page, int size, String sortBy, String sortDirection) {
     Page<Complaint> result = complaintRepository.findByDeletedFalse(PageRequest.of(page, size, PageResponseUtil.sort(sortBy, sortDirection)));
@@ -221,16 +240,42 @@ public class CommunityServiceImpl implements CommunityService {
 
   @Override
   public StaffResponse createStaff(StaffResponse request, String username, String ipAddress) {
+    if (request.getFullName() == null || request.getFullName().isBlank()) {
+      throw new BadRequestException("Staff full name is required");
+    }
+    String cleanName = request.getFullName().trim();
+    String cleanSpec = (request.getSpecialization() != null && !request.getSpecialization().isBlank())
+        ? request.getSpecialization().trim()
+        : "General Maintenance";
+    String cleanPhone = request.getPhoneNumber() != null ? request.getPhoneNumber().trim() : "";
+    String cleanEmail = (request.getEmail() != null && !request.getEmail().isBlank())
+        ? request.getEmail().trim()
+        : null;
+    String cleanStatus = (request.getWorkStatus() != null && !request.getWorkStatus().isBlank())
+        ? request.getWorkStatus().trim().toUpperCase()
+        : "AVAILABLE";
+
     Staff staff = new Staff();
-    staff.setFullName(request.getFullName());
-    staff.setSpecialization(request.getSpecialization());
-    staff.setPhoneNumber(request.getPhoneNumber());
-    staff.setEmail(request.getEmail());
-    staff.setWorkStatus(request.getWorkStatus());
+    staff.setFullName(cleanName);
+    staff.setSpecialization(cleanSpec);
+    staff.setPhoneNumber(cleanPhone);
+    staff.setEmail(cleanEmail);
+    staff.setWorkStatus(cleanStatus);
     staff.setCreatedBy(username);
     staff.setUpdatedBy(username);
+
+    com.ssasm.entity.auth.User linkedUser = createStaffUser(cleanName, cleanEmail, cleanPhone, username);
+    if (linkedUser != null) {
+      staff.setUser(linkedUser);
+    }
+
     Staff saved = staffRepository.save(staff);
     domainAuditService.log(buildEvent(username, ipAddress, "CREATE", "Staff", saved.getId().toString(), "SUCCESS", "Staff created"));
+
+    if (isStaffAvailable(saved)) {
+      reconcileUnassignedComplaints();
+    }
+
     return communityMapper.toStaffResponse(saved);
   }
 
@@ -243,6 +288,9 @@ public class CommunityServiceImpl implements CommunityService {
     staff.setUpdatedBy(username);
     Staff saved = staffRepository.save(staff);
     domainAuditService.log(buildEvent(username, ipAddress, "UPDATE_STATUS", "Staff", saved.getId().toString(), "SUCCESS", "Staff work status updated to " + workStatus));
+    if (isStaffAvailable(saved)) {
+      reconcileUnassignedComplaints();
+    }
     return communityMapper.toStaffResponse(saved);
   }
 
@@ -731,13 +779,115 @@ public class CommunityServiceImpl implements CommunityService {
     return requestedPriority != null ? requestedPriority : com.ssasm.enums.ComplaintPriority.MEDIUM;
   }
 
+  private com.ssasm.entity.auth.User createStaffUser(String fullName, String email, String phone, String createdBy) {
+    if (roleRepository == null || passwordEncoder == null || userRepository == null) {
+      return null;
+    }
+    com.ssasm.entity.auth.Role staffRole = roleRepository.findByName(com.ssasm.enums.RoleName.SOCIETY_STAFF)
+        .orElseGet(() -> roleRepository.save(new com.ssasm.entity.auth.Role(com.ssasm.enums.RoleName.SOCIETY_STAFF, "Society Maintenance Staff Account")));
+    if (staffRole == null) {
+      return null;
+    }
+
+    String slug = fullName.toLowerCase().replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
+    if (slug.isBlank()) {
+      slug = "staff";
+    }
+    String suffix = UUID.randomUUID().toString().substring(0, 6);
+    String username = ("staff_" + slug + "_" + suffix);
+    if (username.length() > 90) {
+      username = username.substring(0, 90);
+    }
+    while (userRepository.existsByUsernameIgnoreCase(username)) {
+      username = "staff_" + UUID.randomUUID().toString().substring(0, 8);
+    }
+
+    String userEmail = (email != null && !email.isBlank() && !userRepository.existsByEmailIgnoreCase(email))
+        ? email
+        : username + "@staff.society.local";
+
+    String userPhone = (phone != null && !phone.isBlank() && !userRepository.existsByPhoneNumber(phone))
+        ? phone
+        : "+9100" + String.format("%08d", Math.abs((int) (System.nanoTime() % 100_000_000L)));
+    while (userRepository.existsByPhoneNumber(userPhone)) {
+      userPhone = "+9100" + UUID.randomUUID().toString().replaceAll("[^0-9]", "7").substring(0, 8);
+    }
+
+    com.ssasm.entity.auth.User u = new com.ssasm.entity.auth.User();
+    u.setUsername(username);
+    u.setFullName(fullName);
+    u.setEmail(userEmail);
+    u.setPhoneNumber(userPhone);
+    u.setPasswordHash(passwordEncoder.encode("staff123"));
+    u.setRole(staffRole);
+    u.setAccountStatus(com.ssasm.enums.AccountStatus.ACTIVE);
+    u.setCreatedBy(createdBy != null ? createdBy : "SYSTEM");
+    u.setUpdatedBy(createdBy != null ? createdBy : "SYSTEM");
+    return userRepository.save(u);
+  }
+
+  private com.ssasm.entity.auth.User resolveOrProvisionStaffUser(Staff staff) {
+    if (staff == null) {
+      return null;
+    }
+    if (staff.getUser() != null) {
+      return staff.getUser();
+    }
+    if (staff.getEmail() != null && !staff.getEmail().isBlank()) {
+      com.ssasm.entity.auth.User byEmail = userRepository.findByEmailIgnoreCase(staff.getEmail()).orElse(null);
+      if (byEmail != null) {
+        staff.setUser(byEmail);
+        staffRepository.save(staff);
+        return byEmail;
+      }
+    }
+    com.ssasm.entity.auth.User provisioned = createStaffUser(
+        staff.getFullName() != null ? staff.getFullName() : "Staff Member",
+        staff.getEmail(),
+        staff.getPhoneNumber(),
+        "SYSTEM"
+    );
+    if (provisioned != null) {
+      staff.setUser(provisioned);
+      staffRepository.save(staff);
+      return provisioned;
+    }
+    return userRepository.findByUsernameIgnoreCase("staff").orElse(null);
+  }
+
+  private void assignStaffEntityToComplaint(Complaint complaint, Long staffId) {
+    Staff staff = staffRepository != null ? staffRepository.findById(staffId).orElse(null) : null;
+    if (staff != null) {
+      com.ssasm.entity.auth.User staffUser = resolveOrProvisionStaffUser(staff);
+      complaint.setAssignedStaff(staffUser);
+    } else if (userRepository != null) {
+      userRepository.findById(staffId).ifPresent(complaint::setAssignedStaff);
+    }
+    complaint.setAssignedAt(LocalDateTime.now());
+    complaint.setStatus(com.ssasm.enums.ComplaintStatus.IN_PROGRESS);
+  }
+
+  private long countActiveTickets(Staff staff) {
+    if (staff == null || staff.getUser() == null || complaintRepository == null) {
+      return 0L;
+    }
+    return complaintRepository.countByAssignedStaffIdAndStatusInAndDeletedFalse(
+        staff.getUser().getId(),
+        java.util.List.of(
+            com.ssasm.enums.ComplaintStatus.OPEN,
+            com.ssasm.enums.ComplaintStatus.PENDING,
+            com.ssasm.enums.ComplaintStatus.IN_PROGRESS
+        )
+    );
+  }
+
   /**
-   * Automatically assigns ticket to available staff matching category & issue specialization.
-   * Strictly verifies staff is available (workStatus = AVAILABLE or ACTIVE or ON_DUTY, NOT ON_JOB / OFF_DUTY / BUSY / LEAVE).
+   * Automatically assigns ticket to an available staff member matching category & issue specialization,
+   * preferring the least-loaded free specialist.
    */
   private void autoAssignStaffIfAvailable(Complaint complaint, ComplaintCategory category, String subject, String description) {
     try {
-      java.util.List<Staff> staffMembers = staffRepository.findByDeletedFalse();
+      java.util.List<Staff> staffMembers = staffRepository != null ? staffRepository.findByDeletedFalse() : null;
       if (staffMembers == null || staffMembers.isEmpty()) {
         complaint.setStatus(com.ssasm.enums.ComplaintStatus.OPEN);
         return;
@@ -748,31 +898,28 @@ public class CommunityServiceImpl implements CommunityService {
 
       Staff bestMatch = null;
       int bestScore = 0;
+      long bestLoad = Long.MAX_VALUE;
 
       for (Staff s : staffMembers) {
-        if (s == null || s.isDeleted()) {
-          continue;
-        }
-
-        // Strictly check availability
         if (!isStaffAvailable(s)) {
           continue;
         }
 
         int score = calculateSpecializationMatchScore(catName, combinedText, s.getSpecialization());
-        if (score > bestScore) {
+        if (score < 50) {
+          continue;
+        }
+
+        long load = countActiveTickets(s);
+        if (score > bestScore || (score == bestScore && load < bestLoad)) {
           bestScore = score;
+          bestLoad = load;
           bestMatch = s;
         }
       }
 
-      // Only assign if a domain-specific match score threshold is met (score >= 50)
-      if (bestMatch != null && bestScore >= 50) {
-        com.ssasm.entity.auth.User staffUser = bestMatch.getUser();
-        if (staffUser == null) {
-          staffUser = userRepository.findByEmailIgnoreCase(bestMatch.getEmail())
-              .orElseGet(() -> userRepository.findByUsernameIgnoreCase("staff").orElse(null));
-        }
+      if (bestMatch != null) {
+        com.ssasm.entity.auth.User staffUser = resolveOrProvisionStaffUser(bestMatch);
         if (staffUser != null) {
           complaint.setAssignedStaff(staffUser);
           complaint.setAssignedAt(LocalDateTime.now());
@@ -793,10 +940,9 @@ public class CommunityServiceImpl implements CommunityService {
     }
     String status = staff.getWorkStatus();
     if (status == null || status.isBlank()) {
-      return true; // Default available
+      return true;
     }
     String s = status.trim().toUpperCase();
-    // Forbidden if busy, on job, off duty, or on leave
     if (s.contains("BUSY") || s.contains("JOB") || s.contains("OFF") || s.contains("LEAVE") || s.contains("UNAVAILABLE")) {
       return false;
     }
@@ -805,30 +951,28 @@ public class CommunityServiceImpl implements CommunityService {
 
   private int calculateSpecializationMatchScore(String catName, String text, String specialization) {
     if (specialization == null || specialization.isBlank()) {
-      return 0; // Don't assign to unknown specialization
+      return 0;
     }
     String spec = specialization.toLowerCase().trim();
     int score = 0;
 
-    // Exact or direct match
-    if (catName.contains(spec) || spec.contains(catName)) {
+    if (!catName.isBlank() && (catName.contains(spec) || spec.contains(catName))) {
       score += 100;
     }
 
-    // Electrical matching: if complaint mentions electric/power/light/wire/switch/spark/fuse/geyser/fan
     boolean isElectricReq = catName.contains("electric")
         || text.contains("electric") || text.contains("power") || text.contains("light")
-        || text.contains("wire") || text.contains("switch") || text.contains("fuse")
+        || text.contains("wire") || text.contains("wiring") || text.contains("switch") || text.contains("fuse")
         || text.contains("spark") || text.contains("short circuit") || text.contains("fan")
-        || text.contains("geyser") || text.contains("mcb") || text.contains("socket");
+        || text.contains("geyser") || text.contains("mcb") || text.contains("socket")
+        || text.contains("volt") || text.contains("outage") || text.contains("blackout")
+        || text.contains("inverter") || text.contains("bulb") || text.contains("breaker") || text.contains("trip");
 
     boolean isElectricStaff = spec.contains("electric") || spec.contains("wire") || spec.contains("light") || spec.contains("power");
-
     if (isElectricReq && isElectricStaff) {
       score += 150;
     }
 
-    // Plumbing matching: pipe, leak, water, tap, sink, flush, drain, toilet, sewage
     boolean isPlumbingReq = catName.contains("plumb")
         || text.contains("plumb") || text.contains("pipe") || text.contains("leak")
         || text.contains("tap") || text.contains("water") || text.contains("drain")
@@ -836,33 +980,34 @@ public class CommunityServiceImpl implements CommunityService {
         || text.contains("sewage") || text.contains("seepage") || text.contains("overflow");
 
     boolean isPlumbingStaff = spec.contains("plumb") || spec.contains("pipe") || spec.contains("water");
-
     if (isPlumbingReq && isPlumbingStaff) {
       score += 150;
     }
 
-    // Elevator / Lift
     boolean isLiftReq = catName.contains("lift") || catName.contains("elevator") || text.contains("lift") || text.contains("elevator");
     boolean isLiftStaff = spec.contains("lift") || spec.contains("elevator");
     if (isLiftReq && isLiftStaff) {
       score += 150;
     }
 
-    // Cleanliness / Waste / Housekeeping
-    boolean isCleanReq = catName.contains("clean") || catName.contains("waste") || text.contains("garbage") || text.contains("clean") || text.contains("dust") || text.contains("trash");
+    boolean isCleanReq = catName.contains("clean") || catName.contains("waste") || text.contains("garbage") || text.contains("clean") || text.contains("dust") || text.contains("trash") || text.contains("sweep");
     boolean isCleanStaff = spec.contains("clean") || spec.contains("waste") || spec.contains("housekeep") || spec.contains("janitor");
     if (isCleanReq && isCleanStaff) {
       score += 150;
     }
 
-    // Security / Access
+    boolean isGardenReq = catName.contains("garden") || text.contains("garden") || text.contains("lawn") || text.contains("plant") || text.contains("tree") || text.contains("grass");
+    boolean isGardenStaff = spec.contains("garden") || spec.contains("landscap") || spec.contains("horticult");
+    if (isGardenReq && isGardenStaff) {
+      score += 150;
+    }
+
     boolean isSecReq = catName.contains("security") || catName.contains("access") || text.contains("gate") || text.contains("intercom") || text.contains("guard") || text.contains("trespassing");
     boolean isSecStaff = spec.contains("security") || spec.contains("guard") || spec.contains("access");
     if (isSecReq && isSecStaff) {
       score += 150;
     }
 
-    // General fallback
     if (spec.contains("general") || spec.contains("maintenance") || spec.contains("lead")) {
       score += 10;
     }
