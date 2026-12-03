@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react';
+import { Zap, Wrench, Sparkles, Wind, Car, Shirt } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { serviceBookingApi } from '@/services/communityApi';
 import type { ServiceBooking, ServiceBookingRequest } from '@/types/community';
 import { TopBar } from '@/components/layout/TopBar';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { useToast } from '@/hooks/useToast';
 
-const POPULAR_SERVICES = [
-  { type: 'Electrician', code: 'EL', desc: 'Wiring, switches & appliance repairs' },
-  { type: 'Plumber', code: 'PL', desc: 'Pipe leaks, taps & drainage' },
-  { type: 'Deep Cleaning', code: 'DC', desc: 'Flat, sofa & carpet cleaning' },
-  { type: 'AC Service & Repair', code: 'AC', desc: 'Gas refill & AC maintenance' },
-  { type: 'Car Wash', code: 'CW', desc: 'Exterior wash & interior vacuum' },
-  { type: 'Laundry & Dry Clean', code: 'LD', desc: 'Wash, iron & dry cleaning' },
+const POPULAR_SERVICES: { type: string; icon: LucideIcon; desc: string }[] = [
+  { type: 'Electrician', icon: Zap, desc: 'Wiring, switches & appliance repairs' },
+  { type: 'Plumber', icon: Wrench, desc: 'Pipe leaks, taps & drainage' },
+  { type: 'Deep Cleaning', icon: Sparkles, desc: 'Flat, sofa & carpet cleaning' },
+  { type: 'AC Service & Repair', icon: Wind, desc: 'Gas refill & AC maintenance' },
+  { type: 'Car Wash', icon: Car, desc: 'Exterior wash & interior vacuum' },
+  { type: 'Laundry & Dry Clean', icon: Shirt, desc: 'Wash, iron & dry cleaning' },
 ];
 
 export function ServicesPage() {
@@ -73,25 +75,30 @@ export function ServicesPage() {
 
       {/* Services Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {POPULAR_SERVICES.map((s) => (
-          <article
-            key={s.type}
-            onClick={() => {
-              setForm((prev) => ({ ...prev, serviceType: s.type }));
-              setShowModal(true);
-            }}
-            className="rounded-3xl border border-white/10 bg-slate-900/60 p-6 backdrop-blur-md hover:border-cyan-400/50 cursor-pointer transition-all space-y-3"
-          >
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-xs font-bold text-cyan-300">{s.code}</span>
-              <h3 className="text-lg font-bold text-white">{s.type}</h3>
-            </div>
-            <p className="text-xs text-slate-400 leading-relaxed">{s.desc}</p>
-            <div className="pt-2 flex justify-end">
-              <span className="text-xs font-semibold text-cyan-400">Book Now →</span>
-            </div>
-          </article>
-        ))}
+        {POPULAR_SERVICES.map((s) => {
+          const Icon = s.icon;
+          return (
+            <article
+              key={s.type}
+              onClick={() => {
+                setForm((prev) => ({ ...prev, serviceType: s.type }));
+                setShowModal(true);
+              }}
+              className="group rounded-3xl border border-white/10 glass-panel p-6 interactive-card hover:border-cyan-400/50 cursor-pointer space-y-3"
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 transition-transform group-hover:scale-105">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <h3 className="text-lg font-bold text-white">{s.type}</h3>
+              </div>
+              <p className="text-xs text-slate-400 leading-relaxed">{s.desc}</p>
+              <div className="pt-2 flex justify-end">
+                <span className="text-xs font-semibold text-cyan-400">Book Now →</span>
+              </div>
+            </article>
+          );
+        })}
       </div>
 
       {/* Recent Bookings */}

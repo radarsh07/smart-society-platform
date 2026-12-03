@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
+import { ArrowLeftRight, LogOut, Siren } from 'lucide-react';
 import { SidebarNav } from '@/components/layout/SidebarNav';
 import { MobileHeader } from '@/components/layout/MobileHeader';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
@@ -105,9 +106,10 @@ function AppLayoutContent() {
         <SidebarNav />
 
         <main className="flex-1 px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 space-y-5 pb-28 lg:pb-8">
-          <header className="hidden lg:flex items-center justify-between rounded-2xl border border-white/10 bg-slate-950/70 px-5 py-3.5 backdrop-blur-xl">
+          <header className="hidden lg:flex items-center justify-between rounded-2xl border border-white/10 glass-panel px-5 py-3 backdrop-blur-xl">
             <div className="flex items-center gap-3">
-              <span className={`rounded-lg border px-2.5 py-1 text-[10px] font-bold tracking-wider ${theme.accentBorder} ${theme.accentBg} ${theme.accentText}`}>
+              <span className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[10px] font-bold tracking-wider ${theme.accentBorder} ${theme.accentBg} ${theme.accentText}`}>
+                <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
                 {theme.badge}
               </span>
               <span className="text-sm font-semibold text-white">
@@ -115,21 +117,32 @@ function AppLayoutContent() {
               </span>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsSosModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-semibold text-rose-300 transition"
+              >
+                <Siren className="h-3.5 w-3.5" />
+                <span>SOS</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => handleOpenSwitchModal()}
-                className="rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 px-3.5 py-2 text-xs font-semibold text-slate-200 transition"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 px-3.5 py-2 text-xs font-semibold text-slate-200 transition"
               >
-                Switch Account
+                <ArrowLeftRight className="h-3.5 w-3.5" />
+                <span>Switch</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-xl border border-white/10 bg-white/5 hover:bg-rose-500/15 hover:border-rose-500/40 hover:text-rose-300 px-3.5 py-2 text-xs font-semibold text-slate-300 transition"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 hover:bg-rose-500/15 hover:border-rose-500/40 hover:text-rose-300 px-3.5 py-2 text-xs font-semibold text-slate-300 transition"
               >
-                Sign Out
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Sign Out</span>
               </button>
             </div>
           </header>

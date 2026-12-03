@@ -1,54 +1,16 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { useRole, UserRole } from '@/context/RoleContext';
+import { Menu } from 'lucide-react';
+import { useRole } from '@/context/RoleContext';
+import { ROLE_BOTTOM_NAV } from '@/config/navigation';
 
 interface MobileBottomNavProps {
   onOpenMenu: () => void;
 }
 
-interface BottomNavItem {
-  label: string;
-  to?: string;
-  icon: string;
-  isAction?: boolean;
-  action?: 'menu';
-}
-
 export function MobileBottomNav({ onOpenMenu }: MobileBottomNavProps) {
   const { role, theme } = useRole();
   const location = useLocation();
-
-  const roleBottomNavItems: Record<UserRole, BottomNavItem[]> = {
-    RESIDENT: [
-      { label: 'Home', to: '/dashboard/resident', icon: 'H' },
-      { label: 'Pass', to: '/visitors/entry', icon: 'P' },
-      { label: 'Dues', to: '/billing', icon: '₹' },
-      { label: 'Issues', to: '/complaints', icon: '!' },
-      { label: 'More', icon: '☰', isAction: true, action: 'menu' },
-    ],
-    ADMIN: [
-      { label: 'Overview', to: '/dashboard/admin', icon: 'O' },
-      { label: 'Residents', to: '/residents', icon: 'R' },
-      { label: 'Flats', to: '/flats', icon: 'F' },
-      { label: 'Billing', to: '/billing', icon: '₹' },
-      { label: 'More', icon: '☰', isAction: true, action: 'menu' },
-    ],
-    GUARD: [
-      { label: 'Console', to: '/dashboard/guard', icon: 'G' },
-      { label: 'Check-In', to: '/visitors/entry', icon: 'P' },
-      { label: 'Logs', to: '/visitors/logs', icon: 'L' },
-      { label: 'Parcels', to: '/parcels', icon: 'B' },
-      { label: 'More', icon: '☰', isAction: true, action: 'menu' },
-    ],
-    STAFF: [
-      { label: 'Tasks', to: '/dashboard/staff', icon: 'T' },
-      { label: 'Orders', to: '/complaints', icon: 'W' },
-      { label: 'Staff', to: '/staff', icon: 'S' },
-      { label: 'Parcels', to: '/parcels', icon: 'B' },
-      { label: 'More', icon: '☰', isAction: true, action: 'menu' },
-    ],
-  };
-
-  const navItems = roleBottomNavItems[role] || roleBottomNavItems.RESIDENT;
+  const navItems = ROLE_BOTTOM_NAV[role] || ROLE_BOTTOM_NAV.RESIDENT;
 
   return (
     <nav
@@ -58,22 +20,7 @@ export function MobileBottomNav({ onOpenMenu }: MobileBottomNavProps) {
     >
       <div className="mx-auto flex max-w-md items-center justify-around">
         {navItems.map((item) => {
-          if (item.isAction) {
-            return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={onOpenMenu}
-                className="flex flex-1 flex-col items-center justify-center py-1 text-slate-400 hover:text-white active:scale-90 transition"
-              >
-                <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-sm">
-                  {item.icon}
-                </span>
-                <span className="mt-1 text-[10px] font-medium tracking-tight">{item.label}</span>
-              </button>
-            );
-          }
-
+          const Icon = item.icon;
           const isActive = location.pathname === item.to;
 
           return (
@@ -81,19 +28,15 @@ export function MobileBottomNav({ onOpenMenu }: MobileBottomNavProps) {
               key={item.to}
               to={item.to!}
               className={`flex flex-1 flex-col items-center justify-center py-1 transition-all active:scale-90 ${
-                isActive
-                  ? `${theme.accentText} font-bold`
-                  : 'text-slate-400 hover:text-slate-200'
+                isActive ? `${theme.accentText} font-bold` : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               <span
-                className={`flex h-7 w-7 items-center justify-center rounded-xl text-base transition-all ${
-                  isActive
-                    ? `${theme.accentBg} ${theme.accentBorder} border shadow-sm`
-                    : ''
+                className={`flex h-7 w-7 items-center justify-center rounded-xl transition-all ${
+                  isActive ? `${theme.accentBg} ${theme.accentBorder} border shadow-sm` : ''
                 }`}
               >
-                {item.icon}
+                <Icon className="h-4 w-4" />
               </span>
               <span className="mt-1 text-[10px] tracking-tight">{item.label}</span>
               {isActive && (
@@ -102,6 +45,17 @@ export function MobileBottomNav({ onOpenMenu }: MobileBottomNavProps) {
             </NavLink>
           );
         })}
+
+        <button
+          type="button"
+          onClick={onOpenMenu}
+          className="flex flex-1 flex-col items-center justify-center py-1 text-slate-400 hover:text-white active:scale-90 transition"
+        >
+          <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-white/5 border border-white/10">
+            <Menu className="h-4 w-4" />
+          </span>
+          <span className="mt-1 text-[10px] font-medium tracking-tight">More</span>
+        </button>
       </div>
     </nav>
   );

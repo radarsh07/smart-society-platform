@@ -1,3 +1,4 @@
+import { Menu, Siren } from 'lucide-react';
 import { useRole } from '@/context/RoleContext';
 
 interface MobileHeaderProps {
@@ -17,9 +18,7 @@ export function MobileHeader({ onOpenMenu, onOpenSos, onOpenSwitchRole }: Mobile
           aria-label="Open Navigation Menu"
           className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-200 hover:bg-white/10"
         >
-          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
+          <Menu className="h-4 w-4" />
         </button>
 
         <div className="flex flex-col">
@@ -34,9 +33,10 @@ export function MobileHeader({ onOpenMenu, onOpenSos, onOpenSwitchRole }: Mobile
         <button
           onClick={onOpenSos}
           type="button"
-          className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1.5 text-[11px] font-bold text-rose-300"
+          className="inline-flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1.5 text-[11px] font-bold text-rose-300"
         >
-          SOS
+          <Siren className="h-3.5 w-3.5" />
+          <span>SOS</span>
         </button>
 
         <button
