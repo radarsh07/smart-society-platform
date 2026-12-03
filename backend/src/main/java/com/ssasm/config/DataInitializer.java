@@ -241,7 +241,7 @@ public class DataInitializer {
         facilityBookingRepository.findAll().stream()
             .filter(fb -> !fb.isDeleted())
             .forEach(fb -> {
-              if (fb.getEndTime() != null && !fb.getEndTime().isAfter(nowUtc)) {
+              if (fb.getEndTime() != null && (!fb.getEndTime().isAfter(nowUtc) || (fb.getStartTime() != null && !fb.getEndTime().isAfter(fb.getStartTime())))) {
                 fb.setDeleted(true);
                 fb.setUpdatedBy("SYSTEM");
                 facilityBookingRepository.save(fb);

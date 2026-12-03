@@ -16,17 +16,18 @@ public interface FacilityBookingRepository extends BaseRepository<FacilityBookin
 
   @Query("SELECT b FROM FacilityBooking b WHERE b.deleted = false "
       + "AND (b.status IS NULL OR UPPER(b.status) <> 'CANCELLED') "
-      + "AND b.endTime > :now")
+      + "AND b.endTime > :now AND b.endTime > b.startTime")
   Page<FacilityBooking> findActiveUpcoming(@Param("now") LocalDateTime now, Pageable pageable);
 
   @Query("SELECT COUNT(b) FROM FacilityBooking b WHERE b.deleted = false "
       + "AND (b.status IS NULL OR UPPER(b.status) <> 'CANCELLED') "
-      + "AND b.endTime > :now")
+      + "AND b.endTime > :now AND b.endTime > b.startTime")
   long countActiveUpcoming(@Param("now") LocalDateTime now);
 
   @Query("SELECT COUNT(b) > 0 FROM FacilityBooking b WHERE b.deleted = false "
       + "AND b.facility.id = :facilityId "
       + "AND (b.status IS NULL OR UPPER(b.status) <> 'CANCELLED') "
+      + "AND b.endTime > b.startTime "
       + "AND b.startTime < :endTime AND b.endTime > :startTime")
   boolean existsOverlappingBooking(
       @Param("facilityId") Long facilityId,

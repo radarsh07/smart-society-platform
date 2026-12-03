@@ -145,8 +145,11 @@ export function FacilitiesPage() {
       const nowMs = Date.now();
       const activeOnly = raw.filter((b) => {
         if ((b.status || '').toUpperCase() === 'CANCELLED') return false;
+        const start = parseServerUtc(b.startTime);
         const end = parseServerUtc(b.endTime);
-        return end ? end.getTime() > nowMs : true;
+        if (!end) return true;
+        if (start && end.getTime() <= start.getTime()) return false;
+        return end.getTime() > nowMs;
       });
       setBookings(activeOnly);
     } catch {
@@ -272,10 +275,14 @@ export function FacilitiesPage() {
       setBookings((prev) => prev.filter((b) => b.id !== id));
       pushToast({ type: 'success', title: 'Booking Cancelled' });
     } catch (err: any) {
+      const rawMsg = String(err?.response?.data?.message || '');
+      const friendlyMsg = rawMsg.includes('No static resource')
+        ? 'Backend on Render needs redeploy to activate the Cancel endpoint.'
+        : rawMsg || 'Unable to cancel booking.';
       pushToast({
         type: 'error',
         title: 'Cancel Failed',
-        description: err?.response?.data?.message || 'Unable to cancel booking.',
+        description: friendlyMsg,
       });
     } finally {
       setCancellingId(null);
