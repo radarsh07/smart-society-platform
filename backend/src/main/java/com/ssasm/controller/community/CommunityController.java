@@ -261,6 +261,19 @@ public class CommunityController {
     return ResponseEntity.ok(ResponseUtil.success("Facility booking created successfully", response));
   }
 
+  @DeleteMapping("/facility-bookings/{id:\\d+}")
+  @org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('ROLE_SOCIETY_ADMIN', 'ROLE_RESIDENT', 'ROLE_SOCIETY_STAFF', 'ROLE_SECURITY_GUARD')")
+  public ResponseEntity<ApiResponse<Void>> cancelFacilityBooking(
+      @PathVariable Long id,
+      @AuthenticationPrincipal UserPrincipal principal,
+      HttpServletRequest httpServletRequest) {
+    String role = principal != null && principal.getAuthorities() != null && !principal.getAuthorities().isEmpty()
+        ? principal.getAuthorities().iterator().next().getAuthority()
+        : "ROLE_RESIDENT";
+    communityService.cancelFacilityBooking(id, principal != null ? principal.getUsername() : "SYSTEM", role, httpServletRequest.getRemoteAddr());
+    return ResponseEntity.ok(ResponseUtil.success("Facility booking cancelled successfully", null));
+  }
+
   @GetMapping("/facility-bookings")
   @org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('ROLE_SOCIETY_ADMIN', 'ROLE_RESIDENT', 'ROLE_SOCIETY_STAFF', 'ROLE_SECURITY_GUARD')")
   public ResponseEntity<ApiResponse<PageResponse<FacilityBookingResponse>>> listFacilityBookings(

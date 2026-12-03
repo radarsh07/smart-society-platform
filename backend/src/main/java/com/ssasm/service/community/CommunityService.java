@@ -60,6 +60,8 @@ public interface CommunityService {
 
   FacilityBookingResponse createFacilityBooking(FacilityBookingRequest request, String username, String ipAddress);
 
+  void cancelFacilityBooking(Long bookingId, String username, String role, String ipAddress);
+
   PageResponse<FacilityBookingResponse> listFacilityBookings(int page, int size, String sortBy, String sortDirection);
 
   MarketplaceItemResponse createMarketplaceItem(MarketplaceItemRequest request, String username, String ipAddress);

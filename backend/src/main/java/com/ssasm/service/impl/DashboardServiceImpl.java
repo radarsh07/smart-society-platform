@@ -69,7 +69,7 @@ public class DashboardServiceImpl implements DashboardService {
             com.ssasm.enums.ComplaintStatus.CLOSED
         )
     );
-    long activeFacilityBookings = facilityBookingRepository.count();
+    long activeFacilityBookings = facilityBookingRepository.countActiveUpcoming(java.time.LocalDateTime.now(java.time.ZoneOffset.UTC));
     long parcelStats = parcelRepository.count();
     long serviceStats = serviceBookingRepository.count();
 

@@ -540,6 +540,21 @@ public class CommunityServiceImpl implements CommunityService {
 
   @Override
   public FacilityBookingResponse createFacilityBooking(FacilityBookingRequest request, String username, String ipAddress) {
+    if (request.getStartTime() == null || request.getEndTime() == null) {
+      throw new BadRequestException("Start time and end time are required.");
+    }
+    if (!request.getEndTime().isAfter(request.getStartTime())) {
+      throw new BadRequestException("End time must be after start time.");
+    }
+    long minutes = java.time.Duration.between(request.getStartTime(), request.getEndTime()).toMinutes();
+    if (minutes < 60 || minutes % 60 != 0) {
+      throw new BadRequestException("Bookings must be in whole hours (1, 2, 3, ... hours).");
+    }
+    LocalDateTime nowUtc = LocalDateTime.now(java.time.ZoneOffset.UTC);
+    if (request.getStartTime().isBefore(nowUtc.minusMinutes(5))) {
+      throw new BadRequestException("Cannot book a time slot that has already passed.");
+    }
+
     Resident resident = findResident(request.getResidentId(), username);
     Facility facility = null;
     if (request.getFacilityId() != null) {
@@ -557,11 +572,17 @@ public class CommunityServiceImpl implements CommunityService {
             return facilityRepository.save(def);
           });
     }
+
+    if (facilityBookingRepository.existsOverlappingBooking(facility.getId(), request.getStartTime(), request.getEndTime())) {
+      throw new BadRequestException("This time slot is already booked for " + facility.getName() + ".");
+    }
+
     FacilityBooking booking = new FacilityBooking();
     booking.setFacility(facility);
     booking.setResident(resident);
     booking.setStartTime(request.getStartTime());
     booking.setEndTime(request.getEndTime());
+    booking.setStatus("CONFIRMED");
     booking.setNotes(request.getNotes());
     booking.setCreatedBy(username);
     booking.setUpdatedBy(username);
@@ -571,9 +592,30 @@ public class CommunityServiceImpl implements CommunityService {
   }
 
   @Override
+  public void cancelFacilityBooking(Long bookingId, String username, String role, String ipAddress) {
+    FacilityBooking booking = facilityBookingRepository.findById(bookingId)
+        .filter(b -> !b.isDeleted())
+        .orElseThrow(() -> new ResourceNotFoundException("Facility booking not found"));
+    boolean isAdmin = role != null && (role.contains("ADMIN") || role.contains("STAFF"));
+    boolean isOwner = (booking.getCreatedBy() != null && booking.getCreatedBy().equalsIgnoreCase(username))
+        || (booking.getResident() != null && booking.getResident().getUser() != null
+            && booking.getResident().getUser().getUsername().equalsIgnoreCase(username));
+    if (!isAdmin && !isOwner) {
+      throw new BadRequestException("You can only cancel your own booking.");
+    }
+    booking.setStatus("CANCELLED");
+    booking.setDeleted(true);
+    booking.setUpdatedBy(username);
+    facilityBookingRepository.save(booking);
+    domainAuditService.log(buildEvent(username, ipAddress, "CANCEL", "FacilityBooking", bookingId.toString(), "SUCCESS", "Facility booking cancelled"));
+  }
+
+  @Override
   @Transactional(readOnly = true)
   public PageResponse<FacilityBookingResponse> listFacilityBookings(int page, int size, String sortBy, String sortDirection) {
-    Page<FacilityBooking> result = facilityBookingRepository.findByDeletedFalse(PageRequest.of(page, size, PageResponseUtil.sort(sortBy, sortDirection)));
+    Page<FacilityBooking> result = facilityBookingRepository.findActiveUpcoming(
+        LocalDateTime.now(java.time.ZoneOffset.UTC),
+        PageRequest.of(page, size, PageResponseUtil.sort(sortBy, sortDirection)));
     return PageResponseUtil.fromPage(result.map(communityMapper::toFacilityBookingResponse), sortBy, sortDirection);
   }
 

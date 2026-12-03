@@ -119,12 +119,18 @@ export const parkingApi = {
 
 // 5. Facility Booking
 export const facilityApi = {
-  getBookings: async (page = 0, size = 10): Promise<ApiResponse<PageResponse<FacilityBooking>>> => {
-    const res = await httpClient.get<ApiResponse<PageResponse<FacilityBooking>>>(`/community/facility-bookings?page=${page}&size=${size}`);
+  getBookings: async (page = 0, size = 50): Promise<ApiResponse<PageResponse<FacilityBooking>>> => {
+    const res = await httpClient.get<ApiResponse<PageResponse<FacilityBooking>>>(
+      `/community/facility-bookings?page=${page}&size=${size}&sortBy=startTime&sortDirection=ASC`
+    );
     return res.data;
   },
   createBooking: async (data: FacilityBookingRequest): Promise<ApiResponse<FacilityBooking>> => {
     const res = await httpClient.post<ApiResponse<FacilityBooking>>('/community/facility-bookings', data);
+    return res.data;
+  },
+  cancelBooking: async (id: number): Promise<ApiResponse<void>> => {
+    const res = await httpClient.delete<ApiResponse<void>>(`/community/facility-bookings/${id}`);
     return res.data;
   },
 };
