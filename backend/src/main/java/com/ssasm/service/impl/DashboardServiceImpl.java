@@ -127,11 +127,13 @@ public class DashboardServiceImpl implements DashboardService {
 
   @Override
   public ResidentDashboardResponse getResidentDashboard(Long residentId) {
+    long upcomingFacilities = facilityBookingRepository.countActiveUpcoming(
+        java.time.LocalDateTime.now(java.time.ZoneOffset.UTC));
     return ResidentDashboardResponse.builder()
         .pendingBills(BigDecimal.ZERO)
         .recentPayments(BigDecimal.ZERO)
         .activeComplaints(0L)
-        .upcomingFacilityBookings(0L)
+        .upcomingFacilityBookings(upcomingFacilities)
         .visitorInvitations(0L)
         .parcelNotifications(0L)
         .marketplaceActivity(0L)

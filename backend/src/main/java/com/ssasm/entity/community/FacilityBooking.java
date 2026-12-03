@@ -40,7 +40,7 @@ public class FacilityBooking extends BaseEntity {
   private LocalDateTime endTime;
 
   @Column(name = "status", length = 20)
-  private String status = "PENDING";
+  private String status = "CONFIRMED";
 
   @Column(name = "notes", length = 500)
   private String notes;

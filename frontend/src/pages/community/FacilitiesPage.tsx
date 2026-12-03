@@ -104,11 +104,11 @@ function formatHourLabel(hour: number): string {
   const h = ((hour % 24) + 24) % 24;
   const suffix = h >= 12 ? 'PM' : 'AM';
   const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12}:00 ${suffix}`;
+  return `${h12} ${suffix}`;
 }
 
 function formatTimeShort(d: Date): string {
-  return d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
+  return formatHourLabel(d.getHours());
 }
 
 function formatDateHeading(d: Date): string {

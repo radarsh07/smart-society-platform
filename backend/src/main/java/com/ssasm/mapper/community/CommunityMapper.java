@@ -220,6 +220,10 @@ public class CommunityMapper {
       facId = booking.getFacility().getId();
       facName = booking.getFacility().getName();
     }
+    String normalizedStatus = (booking.getStatus() == null || booking.getStatus().isBlank()
+        || "PENDING".equalsIgnoreCase(booking.getStatus()))
+        ? "CONFIRMED"
+        : booking.getStatus();
     return FacilityBookingResponse.builder()
         .id(booking.getId())
         .facilityId(facId)
@@ -228,7 +232,7 @@ public class CommunityMapper {
         .residentName(resName)
         .startTime(booking.getStartTime())
         .endTime(booking.getEndTime())
-        .status(booking.getStatus())
+        .status(normalizedStatus)
         .notes(booking.getNotes())
         .active(booking.isActive())
         .build();

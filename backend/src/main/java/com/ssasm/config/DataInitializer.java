@@ -40,6 +40,7 @@ public class DataInitializer {
       com.ssasm.repository.society.BuildingRepository buildingRepository,
       com.ssasm.repository.society.FlatRepository flatRepository,
       com.ssasm.repository.society.ResidentRepository residentRepository,
+      com.ssasm.repository.community.FacilityBookingRepository facilityBookingRepository,
       com.ssasm.service.community.CommunityService communityService) {
     return args -> {
       try {
@@ -234,6 +235,22 @@ public class DataInitializer {
         if (autoAssigned > 0) {
           log.info("Auto-assigned {} existing unassigned complaints to free staff.", autoAssigned);
         }
+
+        // 8. Clean up expired facility bookings and auto-confirm any legacy PENDING facility slots
+        java.time.LocalDateTime nowUtc = java.time.LocalDateTime.now(java.time.ZoneOffset.UTC);
+        facilityBookingRepository.findAll().stream()
+            .filter(fb -> !fb.isDeleted())
+            .forEach(fb -> {
+              if (fb.getEndTime() != null && !fb.getEndTime().isAfter(nowUtc)) {
+                fb.setDeleted(true);
+                fb.setUpdatedBy("SYSTEM");
+                facilityBookingRepository.save(fb);
+              } else if (fb.getStatus() == null || fb.getStatus().isBlank() || "PENDING".equalsIgnoreCase(fb.getStatus())) {
+                fb.setStatus("CONFIRMED");
+                fb.setUpdatedBy("SYSTEM");
+                facilityBookingRepository.save(fb);
+              }
+            });
         log.info("Database bootstrap completed successfully.");
       } catch (Exception ex) {
         log.warn("Database initialization deferred: unable to connect to database during startup ({}). The server will remain running.", ex.getMessage());
